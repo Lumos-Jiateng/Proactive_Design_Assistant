@@ -1,0 +1,119 @@
+{
+  "brief_id": "banners_advertisements_solutions__0__2__16explicit",
+  "text": "I want this hero to read instantly as a spring relaunch for a skincare collection, not a generic homepage refresh with seasonal props sprinkled on top. The first glance should deliver a clear story: new collection, fresh energy, shop now. Because this is conversion-facing, I need the hierarchy to be unmistakable \u2014 headline first, then supporting copy, then CTA \u2014 and I want that order to hold even inside a lush, layered composition. Please keep the primary shopping action prominent and protected; every decorative move should intensify desire and guide the click, never compete with it.\n\nVisually, I\u2019m after a disciplined maximalism. Start from a soft cream or cosmetic ivory ground, then build in peony pink, tea rose, marigold-apricot, tender leaf green, and a deeper moss or mulberry for contrast. I\u2019d like a high-contrast serif display paired with a clean humanist sans so we get that romantic relaunch note without losing skincare credibility or ecommerce clarity. The photography should feel luminous and expensive, with diffused highlights and a gentle shallow-focus softness at the edges \u2014 touchable, not clinical, and definitely not hyper-retouched. Tone-wise, sit between vanity-table romance and formulation confidence: beautiful, but still clearly skincare first.\n\nFor composition, I want an asymmetrical hero with the text living in a protected left or center-left chamber and the product world blooming from the opposite side. Keep the overall balance around sixty percent atmosphere and product imagery, forty percent text and action, but make the text cluster visually concentrated so it wins hierarchy through scale and contrast rather than sheer footprint. Ornament should gather around the perimeter and image side \u2014 dense edges, clustered corners, layered motifs \u2014 so the center message stays clean. On desktop, anchor the hero product slightly off-center rather than pushing it all the way to the edge, and give the products a real resting place: a plinth, mirrored tray edge, or softly curved color block so they feel intentionally styled instead of floating.\n\nI\u2019d also like a subtle paper-grain overlay across the full banner to take the digital sterility out of the background, but keep it low enough that labels and copy stay crisp. If there\u2019s a strong proof point in the collection, work in a compact medallion or seal for an ingredient or efficacy message \u2014 decorative and integrated, not like a promo sticker. And please build a subtle directional cue into the CTA, like a small arrow or chevron within the button treatment, so the motion toward shopping feels reinforced without adding visual clutter.",
+  "asset_paths": [],
+  "explicit_intents": [
+    {
+      "dimension": "spring collection announcement",
+      "choice": "The hero has to unmistakably signal that this is a seasonal relaunch, not just a generic homepage refresh. Visitors should immediately read the banner as the introduction to a new spring collection with its own identity and freshness.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L0_intent"
+    },
+    {
+      "dimension": "conversion to shop click",
+      "choice": "The composition must move people toward the primary shopping action quickly, so the CTA cannot get lost inside ornament. Every decorative choice has to support click-through rather than behaving like pure atmosphere.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L0_intent"
+    },
+    {
+      "dimension": "clear headline hierarchy",
+      "choice": "The headline, supporting copy, and CTA need an immediately legible order so the message can be parsed in seconds. This is especially important because the visual world will be rich and layered rather than sparse.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L0_intent"
+    },
+    {
+      "dimension": "specific palette structure",
+      "choice": "My base would be a soft cream or cosmetic ivory field, then layered accents of peony pink, tea rose, marigold-apricot, tender leaf green, and a darker moss or mulberry for contrast. That palette gives enough richness for maximalism while still feeling premium and spring-specific.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "typography character pairing",
+      "choice": "I would pair a high-contrast serif display with a clean humanist sans for body and interface language. The serif carries the romantic relaunch energy, while the sans keeps ingredient-adjacent credibility and ecommerce clarity.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "image treatment style",
+      "choice": "Photography should feel luminous but not overly retouched, with diffused highlights and a shallow-depth softness around the edges. I want the images to read as expensive and touchable, not coldly clinical or hyper-sharp.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "brand tone calibration",
+      "choice": "The tone should sit between vanity-table romance and formulation confidence. I do not want it to feel like perfume advertising alone; there needs to be enough structure that customers still read it as skincare first.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "ornament philosophy",
+      "choice": "Ornament should behave like a frame of desire around the selling message rather than noise sprayed across the whole canvas. Dense edges, clustered corners, and layered motifs will let me keep the center message legible while still honoring a maximalist identity.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "ingredient or efficacy badge",
+      "choice": "A small medallion, seal, or short callout can highlight a key ingredient count or product promise if the collection has a strong proof point. It should be compact and decorative enough to feel integrated, not like a coupon sticker slapped on top.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "secondary directional cue",
+      "choice": "I would consider a subtle arrow or chevron inside the CTA or just beside it to reinforce motion toward shopping. It should be integrated into the button styling rather than existing as a separate distracting icon.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "product grounding surface",
+      "choice": "The products should rest on a visible plinth, mirrored tray edge, or softly curved color block so they do not appear to float aimlessly. A grounded base helps the hero feel intentionally styled and gives the packshot premium substance.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "paper grain overlay",
+      "choice": "A fine, warm paper grain should sit across the entire hero at low opacity to remove the sterility of a purely digital gradient. The grain needs to be subtle enough not to dirty product labels or reduce text contrast.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L3_decoration"
+    },
+    {
+      "dimension": "asymmetrical hero structure",
+      "choice": "I would use an asymmetrical split where the text occupies a protected left or center-left chamber and the product composition blooms from the opposite side. This gives us a strong selling zone while letting the imagery feel expansive and immersive.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    },
+    {
+      "dimension": "edge loaded ornament density",
+      "choice": "The highest density of florals, texture, and decorative detail should live around the perimeter and image side, not behind the core copy. That distribution lets the banner feel full without sacrificing message legibility.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    },
+    {
+      "dimension": "type to image ratio",
+      "choice": "I would keep the hero weighted roughly sixty percent atmosphere and product imagery, forty percent text and action, but with the text cluster visually concentrated. The text should occupy less area than the imagery while still dominating hierarchy through scale and contrast.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    },
+    {
+      "dimension": "desktop product anchoring",
+      "choice": "On desktop, the hero product should sit slightly off-center rather than perfectly aligned to the far edge, so it still owns the composition after responsive cropping. This also prevents the banner from feeling like a standard split-panel template.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    }
+  ]
+}

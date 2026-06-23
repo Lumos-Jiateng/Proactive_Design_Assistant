@@ -1,0 +1,47 @@
+{
+  "brief_id": "banners_advertisements_solutions__0__1__5explicit",
+  "text": "I need a bold spring-themed banner with product photography, clean sans-serif typography, and a conversion-focused CTA button. The palette should be soft greens and blush with high contrast.",
+  "asset_paths": [
+    {
+      "dimension": "packaging detail legibility",
+      "path": "/Users/jiatengl/Desktop/Research_Code/Proactive_Design_Assistant/User_Modeling/profiling/assets_generation/images/00003.png"
+    }
+  ],
+  "explicit_intents": [
+    {
+      "dimension": "responsive performance",
+      "choice": "The hero has to survive desktop and mobile cropping without losing hierarchy, imagery, or CTA prominence. I would treat adaptability as a primary design constraint from the beginning rather than a later technical adjustment.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L0_intent"
+    },
+    {
+      "dimension": "seasonal reference point",
+      "choice": "I would reference spring through atmosphere and material cues rather than literal blossoms. Think morning light, diluted plant tones, and a sense of fresh surface rather than visible bouquets or petal showers.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "primary call to action",
+      "choice": "The CTA button should be a single clear action such as shopping or discovering the collection, with enough visual contrast to be unmistakable. I would avoid multiple competing buttons because they dilute conversion intent.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "botanical ingredient cue",
+      "choice": "If the collection relies on botanical ingredients, I would include one restrained ingredient reference such as a leaf silhouette, stem, or cropped organic form. It should function as evidence of seasonality and formulation, not as decoration for decoration's sake.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "packaging detail legibility",
+      "choice": "The product imagery must preserve readable form factors, finishes, and label zones so users recognize what is being sold. This is important for trust, especially on desktop where visitors will scrutinize the packaging cues closely.",
+      "label": "explicit",
+      "asset": true,
+      "layer": "L2_core_elements"
+    }
+  ]
+}

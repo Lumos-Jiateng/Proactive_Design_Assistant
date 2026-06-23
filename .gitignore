@@ -1,0 +1,40 @@
+# ── Secrets ──────────────────────────────────────────────────────────────────
+.env
+api_key_adobe
+adobe_intro.txt
+tokens
+
+# ── Runtime outputs (large, reproducible) ────────────────────────────────────
+Results/
+logs/
+
+# ── HuggingFace data (upload with upload_to_hf.py instead) ───────────────────
+# User_Modeling profiling: solution JSONs & generated assets
+User_Modeling/profiling/*_solutions.json
+User_Modeling/profiling/generation_run.log
+User_Modeling/profiling/assets_generation/*
+!User_Modeling/profiling/assets_generation/generate_assets.py
+
+# User_Modeling resampling splits
+User_Modeling/resampling/training/
+User_Modeling/resampling/testing/
+
+# Data_Creation design space
+Data_Creation/design_taxonomy.json
+Data_Creation/Design_space_Enumeration/*.json
+Data_Creation/Design_space_Enumeration/excluded/
+Data_Creation/Design_space_Augmentation/outputs/
+
+# ── Python cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.Python
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

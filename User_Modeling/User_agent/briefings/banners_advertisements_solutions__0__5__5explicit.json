@@ -1,0 +1,42 @@
+{
+  "brief_id": "banners_advertisements_solutions__0__5__5explicit",
+  "text": "I need a bold spring-themed banner with product photography, clean sans-serif typography, and a conversion-focused CTA button. The palette should be soft greens and blush with high contrast.",
+  "asset_paths": [],
+  "explicit_intents": [
+    {
+      "dimension": "background atmospheric field",
+      "choice": "Behind the text and products, I would build an immersive tonal field that feels like light moving through translucent matter, somewhere between mist, serum, and petal shadow. It functions as the emotional stage set, giving the hero its identity without becoming literal scenery.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "diffused color veil",
+      "choice": "I would add a translucent gradient veil that softens transitions between image zones and creates a calm bed for type. It should move gently from cool white-celadon into warm apricot-beige, never becoming a visible rainbow effect.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L3_decoration"
+    },
+    {
+      "dimension": "frosted grain texture",
+      "choice": "A very fine film-grain or frosted-glass texture should sit across the scene to prevent the surfaces from feeling digitally sterile. The texture must be almost imperceptible at first glance, but enough to give the premium mood some tactility.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L3_decoration"
+    },
+    {
+      "dimension": "text block compression",
+      "choice": "The text zone should be compact and vertically disciplined, with the headline, copy, and button held close enough to read as one decision point. I do not want the content scattered, because loose spacing can weaken urgency in a commerce setting.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    },
+    {
+      "dimension": "clear hierarchy scaling",
+      "choice": "The headline should read at roughly two to three times the size of the body copy, with the CTA visually distinct through contrast and shape rather than exaggerated scale. This keeps the hierarchy immediate and commercial without turning the banner into an aggressive sales block.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    }
+  ]
+}

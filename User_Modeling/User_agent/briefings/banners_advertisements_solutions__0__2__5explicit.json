@@ -1,0 +1,42 @@
+{
+  "brief_id": "banners_advertisements_solutions__0__2__5explicit",
+  "text": "I need a bold spring-themed banner with product photography, clean sans-serif typography, and a conversion-focused CTA button. The palette should be soft greens and blush with high contrast.",
+  "asset_paths": [],
+  "explicit_intents": [
+    {
+      "dimension": "specific palette structure",
+      "choice": "My base would be a soft cream or cosmetic ivory field, then layered accents of peony pink, tea rose, marigold-apricot, tender leaf green, and a darker moss or mulberry for contrast. That palette gives enough richness for maximalism while still feeling premium and spring-specific.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "image treatment style",
+      "choice": "Photography should feel luminous but not overly retouched, with diffused highlights and a shallow-depth softness around the edges. I want the images to read as expensive and touchable, not coldly clinical or hyper-sharp.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "brand tone calibration",
+      "choice": "The tone should sit between vanity-table romance and formulation confidence. I do not want it to feel like perfume advertising alone; there needs to be enough structure that customers still read it as skincare first.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "paper grain overlay",
+      "choice": "A fine, warm paper grain should sit across the entire hero at low opacity to remove the sterility of a purely digital gradient. The grain needs to be subtle enough not to dirty product labels or reduce text contrast.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L3_decoration"
+    },
+    {
+      "dimension": "type to image ratio",
+      "choice": "I would keep the hero weighted roughly sixty percent atmosphere and product imagery, forty percent text and action, but with the text cluster visually concentrated. The text should occupy less area than the imagery while still dominating hierarchy through scale and contrast.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    }
+  ]
+}

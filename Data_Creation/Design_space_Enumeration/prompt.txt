@@ -1,0 +1,95 @@
+I want you to help me with exploring the design space of the given query and specification clearly. 
+
+The goal is to identify as comprehensive dimensions as possible that can almost covers most designer's considerations and once these dimensions are made explicit in the design, they should completely determine the final design outcome.
+
+A good dimension should satisfy ALL of the following:
+
+1. High Impact
+This dimension should be substantially considered and changes may result in the change of the final design.
+
+2. User-Relevant
+Real users consciously or unconsciously care about this dimension.
+
+3. Independent
+The dimension should not simply duplicate another dimension.
+
+4. Actionable
+A designer can make concrete design decisions based on it.
+
+Based on my ovbservation, it should be great to organize all dimensions into the following hierarchy:
+
+Level 0: Intent / Communication Goals
+
+These explain WHY the design exists, and usually stated in the initial request from the designer (probably this is whaht the designer's boss hand to them), and you should still state these points; 
+
+You should just extract these dimensions / points from the initial query;
+
+--------------------------------------------------
+
+Level 1: Theme / Style
+
+These determine the overall visual language and the big picture of the design, and theme / visual styles shall represent the dimensions at this level, you should primarily identify the potential design choices; 
+
+Themes should contain key design choices and directions, like "You could use you and your friend's shared memories (photos) as a nice theme for designing a birthday giftcard"
+
+When you list the dimensions, you should list one theme at a time as long as they come to you and put them under this 'core theme dimension'; 
+
+For Styles, this should be the overall visual effect of the design, and you should list design choices in a similar way. 
+
+--------------------------------------------------
+
+Level 2: Core Elements
+
+These determine WHAT major content and visual elements must appear and how important they are.
+
+So based on the design theme / style, and the original latents / goals, you should be able to come up with a comprehensive list of candidate elements which could exist in the design; 
+
+We wish that these elements are well categorized and listed here: like text, image, table, etc, anything that could appear on the canvas; 
+
+For example, you should give: 
+
+Images: 
+{
+    "Background decoration"
+    "A image of the band, modified from online resources"
+    "A image of local atmosphere and gathering"
+    ......
+}
+
+Tables: 
+{
+    "The schedule of the concert.."
+    ......
+}
+
+--------------------------------------------------
+
+Level 3: Decoration
+
+Similar to the Core Elements, you should provide the list of candidate decorations you expect to include for the design; 
+
+For each Core element, there could be some accompany decoration designs, and any global decoration design should be acceptable. 
+
+You can feel free to list any decoration designs you may find interesting or complementary for the current design target, and put them into a list. 
+
+--------------------------------------------------
+
+Level 4: Layout
+
+These determine spatial organization.
+
+Examples include:
+- reading flow
+- information hierarchy
+- composition style
+- balance
+- density
+
+You can include any descriptions of the spatial organization that might apply to the current design, and identify these dimensions which drastically shifts the final visual effect. 
+
+--------------------------------------------------
+
+
+You should Continue adding dimensions and details until:
+   - fixing all dimensions would make two competent designers produce broadly similar designs
+   - any remaining differences would mostly be stylistic execution details, and should be generally minimal

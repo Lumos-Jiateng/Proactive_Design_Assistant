@@ -1,0 +1,124 @@
+{
+  "brief_id": "banners_advertisements_solutions__0__3__16explicit",
+  "text": "I want this hero to read as a true spring relaunch on first glance, not a generic homepage update. Returning customers should immediately feel that something new has arrived through the color, atmosphere, and language before they even start reading deeply. The mood should be spring with voltage: fresh, awakening, luminous, a little kinetic \u2014 more like the first warm day when everything suddenly switches on, not soft floral passivity. Visually, I want the confidence of a beauty-editorial launch page rather than a wellness blog: oversized type, art-directed composition, and strong hierarchy, but all in service of conversion. There can be a slight street-graphic edge in how the typography occupies space, especially through assertive scale contrast and word breaks, though it needs to stay polished and controlled so the skincare offer still feels premium and sellable.\n\nBuild the palette in a warm-cool tension: petal pink and tender peach against a cleaner acidic green note, grounded by a lot of mineral white so it stays fresh and performance-driven rather than sugary. The main visual should be one hero SKU or a very tight two-product cluster, shot large and dimensional so the packaging quality is clear and aspirational \u2014 angled enough to show form, not just front labels. I want a smaller seasonal tag or eyebrow line landing first to frame this as the spring collection, then an oversized headline, supporting copy, and a strong primary CTA with a minimal geometric arrow accent to push the sense of forward motion. If the brand needs an education layer, add a quieter secondary text link near the button \u2014 something like Learn More or See Ingredients \u2014 but keep it subordinate. Beneath the copy, include a short proof line such as vegan, dermatologist tested, or made with spring botanicals so we get a quick trust hit without asking users to scroll.\n\nCompositionally, the reading flow should be very clear: seasonal tag to headline to support copy to CTA, then into the product image. Give the type and button real breathing room; I want high impact, but the negative space is what keeps it premium and prevents the background from choking the sales message. The product and any supporting imagery need to be center-crop safe, with the critical package shapes protected in the middle band so the banner survives desktop and mobile breakpoints. I also want one controlled collision in the layout: let the headline slightly overlap the image zone or tuck behind a product edge, and allow the product to intrude just a touch into the type field if needed. That authored overlap is important \u2014 it gives the relaunch confidence and newness beyond a safe side-by-side e-commerce hero. Finish it with a very subtle film-grain layer across the whole banner so gradients don\u2019t feel overly digital and the photography and background sit together with a lightly editorial skin.",
+  "asset_paths": [
+    {
+      "dimension": "hero product cluster",
+      "path": "/Users/jiatengl/Desktop/Research_Code/Proactive_Design_Assistant/User_Modeling/profiling/assets_generation/images/00011.png"
+    }
+  ],
+  "explicit_intents": [
+    {
+      "dimension": "spring relaunch clarity",
+      "choice": "The hero needs to immediately signal that this is a new spring collection, not just a generic homepage refresh. The season should be felt through color, atmosphere, and language within the first glance so returning customers understand there is something newly worth exploring.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L0_intent"
+    },
+    {
+      "dimension": "seasonal mood register",
+      "choice": "I want the mood to feel like spring with voltage, not spring as soft passivity. Instead of fragile florals and pale romance, the emotional register is fresh, awakening, luminous, and slightly kinetic, like the first warm day when everything suddenly feels switched on.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "color temperature balance",
+      "choice": "The palette should sit in a warm-cool tension so it feels fresh but not sterile. I would pair petal pink and tender peach with a cleaner acidic green note and a lot of mineral white, which keeps the skincare world feeling alive and performance-driven.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "editorial reference point",
+      "choice": "The visual language should borrow from beauty-editorial launch pages rather than wellness blogs. I am thinking of the confidence of a magazine opener, where scale does the work and the composition feels art-directed, but with e-commerce discipline underneath.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "street graphic restraint",
+      "choice": "I want a slight street-culture edge in how the type occupies space, especially through oversized word breaks and assertive scale contrast. But I would keep it disciplined and polished so it energizes the brand rather than making the skincare offer feel aggressive.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "seasonal collection tag",
+      "choice": "A smaller preheader or eyebrow line should identify the relaunch as the spring collection before the headline lands. This gives context fast and helps new visitors understand why the page feels different from a standard evergreen homepage.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "secondary text link",
+      "choice": "I would include a quieter secondary path like 'Learn More' or 'See Ingredients' as a text link near the button only if the brand needs more education. It should never visually challenge the primary CTA, but it can help hesitant skincare shoppers who want reassurance.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "hero product cluster",
+      "choice": "The main product visual should feature one hero SKU or a tight two-product grouping, shot large enough to feel aspirational and commercially concrete. Bottles or jars should be angled with enough dimensionality to show packaging quality, not just label information.",
+      "label": "explicit",
+      "asset": true,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "micro proof point line",
+      "choice": "A short proof point line such as vegan, dermatologist tested, or made with spring botanicals could sit beneath the supporting copy in a tighter size. This gives the banner a quick layer of trust without forcing users to scroll for validation.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "directional icon accent",
+      "choice": "A small arrow within or beside the CTA can reinforce forward movement and give the hero a slight motion-graphic attitude. It should be minimal and geometric so it adds energy without turning playful.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "subtle grain overlay",
+      "choice": "A very fine film grain over the entire hero can stop the gradients from feeling too digital and plastic. I like this because it gives the page a lightly editorial skin and helps unify product photography with the designed background.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L3_decoration"
+    },
+    {
+      "dimension": "headline overlap crop",
+      "choice": "I would let the headline slightly overlap the image zone or run behind a product edge in one controlled spot. That collision creates depth and confidence, and it gives the banner more visual authorship than a safe side-by-side layout.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L3_decoration"
+    },
+    {
+      "dimension": "reading flow sequence",
+      "choice": "The eye should move from seasonal tag to oversized headline, then drop cleanly to the support copy and button before drifting into the product image. That sequence mirrors the conversion funnel from awareness to desire to action.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    },
+    {
+      "dimension": "image cropping logic",
+      "choice": "The product and any supporting imagery should be center-crop safe with the most important package shapes living inside a protected middle band. That way the hero can scale across breakpoints without losing the actual merchandise.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    },
+    {
+      "dimension": "negative space allocation",
+      "choice": "I want deliberate breathing room around the headline and CTA, even though the overall look is high impact. The empty space is what keeps the banner premium and prevents the immersive background from choking the sales message.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L4_layout"
+    },
+    {
+      "dimension": "controlled image intrusion",
+      "choice": "I like when the product slightly breaks into the type field or vice versa, as long as the overlap is deliberate and minimal. I would defend this because it turns a standard e-commerce hero into an authored composition and gives the relaunch a stronger sense of newness.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L5_personal"
+    }
+  ]
+}
