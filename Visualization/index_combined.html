@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proactive Design Assistant — Full Results</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--text2:#475569;--text3:#94a3b8;
+    --radius:10px;--accent:#4f46e5;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.5;}
+
+  nav{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--border);
+    box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;gap:4px;padding:10px 28px;overflow-x:auto;}
+  .nav-title{font-weight:700;color:var(--accent);white-space:nowrap;margin-right:16px;font-size:15px;}
+  nav a{color:var(--text2);text-decoration:none;font-size:13px;padding:5px 14px;border-radius:6px;white-space:nowrap;}
+  nav a:hover{background:var(--bg);color:var(--text);}
+  .pct-selector{display:flex;gap:5px;margin-left:auto;flex-shrink:0;}
+  .pct-btn{padding:5px 15px;border-radius:99px;border:2px solid var(--border);
+    background:var(--bg);font-size:12px;font-weight:600;cursor:pointer;color:var(--text2);transition:all .15s;}
+  .pct-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .pct-btn:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+
+  .container{max-width:1100px;margin:0 auto;padding:40px 24px 80px;}
+  section{margin-bottom:56px;scroll-margin-top:64px;}
+  h1{font-size:26px;font-weight:700;margin-bottom:6px;}
+  h2{font-size:18px;font-weight:600;margin-bottom:4px;}
+  .section-desc{color:var(--text2);font-size:13px;margin-bottom:18px;}
+  .note{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;
+    font-size:12px;color:#92400e;margin-bottom:16px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;}
+
+  .chart-h   {height:620px;position:relative;}
+  .chart-h-md{height:480px;position:relative;}
+  .chart-h-sm{height:190px;position:relative;}
+
+  .intro-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;}
+  .meta-pill{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 16px;text-align:center;}
+  .meta-val{font-size:22px;font-weight:700;display:block;color:var(--accent);}
+  .meta-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;}
+
+  .tab-bar{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+  .tab-btn{padding:4px 12px;border-radius:6px;border:1px solid var(--border);
+    background:var(--bg);font-size:12px;cursor:pointer;color:var(--text2);}
+  .tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:750px){.grid-3{grid-template-columns:1fr;}}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);}
+  .legend-dot{width:10px;height:10px;border-radius:50%;}
+
+  .fam-caption  {border-left:4px solid #3b82f6;padding-left:12px;}
+  .fam-image    {border-left:4px solid #f59e0b;padding-left:12px;}
+  .fam-clarifmf {border-left:4px solid #8b5cf6;padding-left:12px;}
+  .fam-multiclar{border-left:4px solid #10b981;padding-left:12px;}
+  .fam-ourstext {border-left:4px solid #f97316;padding-left:12px;}
+  .fam-oursmulti{border-left:4px solid #ef4444;padding-left:12px;}
+
+  footer{text-align:center;padding:24px;color:var(--text3);font-size:12px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-title">Proactive Design Assistant</span>
+  <a href="#ds">DS Score ★</a>
+  <a href="#wscore">W-Score</a>
+  <a href="#tiers">Tiers</a>
+  <a href="#coverage">Coverage</a>
+  <a href="#efficiency">Efficiency</a>
+  <a href="#kcurves">K-Curves</a>
+  <div class="pct-selector">
+    <button class="pct-btn active" data-pct="10">PCT 10%</button>
+    <button class="pct-btn"       data-pct="30">PCT 30%</button>
+    <button class="pct-btn"       data-pct="50">PCT 50%</button>
+    <button class="pct-btn"       data-pct="70">PCT 70%</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div style="margin-bottom:36px">
+    <h1>Pipeline Comparison — Full Results</h1>
+    <p style="color:var(--text2);font-size:13px;margin-top:4px">
+      20 pipelines × 4 PCT levels. PCT 10% &amp; 30%: case_000 only (n=1, fresh run with fixed code).
+      PCT 50% &amp; 70%: 5-designer average (prior run). Bar charts reflect selected PCT; K-curves show all 4 levels.
+    </p>
+    <div class="intro-meta">
+      <div class="meta-pill"><span class="meta-val">20</span><span class="meta-lbl">Pipelines</span></div>
+      <div class="meta-pill"><span class="meta-val">5</span><span class="meta-lbl">Designers (avg)</span></div>
+      <div class="meta-pill"><span id="pct-display" class="meta-val">10%</span><span class="meta-lbl">PCT (bars)</span></div>
+      <div class="meta-pill"><span class="meta-val">400</span><span class="meta-lbl">Total Runs</span></div>
+    </div>
+  </div>
+
+  <!-- ★ DISCOVERY-SATISFACTION -->
+  <section id="ds">
+    <h2>★ Discovery-Satisfaction Score (DS) — Primary Metric</h2>
+    <p class="section-desc">
+      % of all latent+creative dims that the pipeline both <strong>surfaced through interaction</strong>
+      AND the final image <strong>satisfies (score ≥4)</strong>. Creative dims weighted 1.5×.
+      Single-round correctly scores 0 — it never surfaces hidden dims.
+    </p>
+    <div class="note">
+      <strong>Why this metric:</strong> The old "latent satisfaction" measured whether the image accidentally
+      satisfied hidden dims — including ones leaked into the brief via persona text.
+      DS is interaction-conditioned: a dim only counts if the pipeline explicitly helped the user surface it
+      <em>and</em> the final image satisfies it. This is the metric that directly tests the value of proactive design assistance.
+    </div>
+    <div class="card"><div class="chart-h"><canvas id="chart-ds"></canvas></div></div>
+  </section>
+
+  <!-- W-SCORE -->
+  <section id="wscore">
+    <h2>Weighted Satisfaction Score (W) — Image Quality</h2>
+    <p class="section-desc">Overall image quality across all intents; creative weighted 1.5×. Includes accidental satisfaction from brief context — use DS as the primary metric.</p>
+    <div class="card"><div class="chart-h"><canvas id="chart-wscore"></canvas></div></div>
+  </section>
+
+  <!-- TIER SATISFACTION -->
+  <section id="tiers">
+    <h2>Satisfaction by Intent Tier</h2>
+    <p class="section-desc">
+      Two views: <strong>Conditioned</strong> = surfaced AND satisfied (correct). <strong>Unconditioned</strong> = all satisfied dims (includes accidental/brief leakage).
+    </p>
+    <div class="card">
+      <div class="tab-bar" id="tier-tabs">
+        <button class="tab-btn active" data-tab="tier-cond-lat">Latent (conditioned) ★</button>
+        <button class="tab-btn" data-tab="tier-cond-cre">Creative (conditioned) ★</button>
+        <button class="tab-btn" data-tab="tier-explicit">Explicit</button>
+        <button class="tab-btn" data-tab="tier-lat-old">Latent (uncond.)</button>
+        <button class="tab-btn" data-tab="tier-cre-old">Creative (uncond.)</button>
+      </div>
+      <div class="tab-panel active" id="tier-cond-lat"><div class="chart-h"><canvas id="chart-cond-lat"></canvas></div></div>
+      <div class="tab-panel"        id="tier-cond-cre"><div class="chart-h"><canvas id="chart-cond-cre"></canvas></div></div>
+      <div class="tab-panel"        id="tier-explicit"> <div class="chart-h"><canvas id="chart-exp"></canvas></div></div>
+      <div class="tab-panel"        id="tier-lat-old">  <div class="chart-h"><canvas id="chart-lat"></canvas></div></div>
+      <div class="tab-panel"        id="tier-cre-old">  <div class="chart-h"><canvas id="chart-cre"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- COVERAGE -->
+  <section id="coverage">
+    <h2>Intent Coverage (Exploration Breadth)</h2>
+    <p class="section-desc">% of latent/creative dims the agent helped surface. Independent of whether the final image satisfies them.</p>
+    <div class="card">
+      <div class="tab-bar" id="cov-tabs">
+        <button class="tab-btn active" data-tab="cov-latent">Latent</button>
+        <button class="tab-btn" data-tab="cov-creative">Creative</button>
+        <button class="tab-btn" data-tab="cov-total">Total</button>
+      </div>
+      <div class="tab-panel active" id="cov-latent">  <div class="chart-h"><canvas id="chart-cov-lat"></canvas></div></div>
+      <div class="tab-panel"        id="cov-creative"> <div class="chart-h"><canvas id="chart-cov-cre"></canvas></div></div>
+      <div class="tab-panel"        id="cov-total">    <div class="chart-h"><canvas id="chart-cov-tot"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- EFFICIENCY -->
+  <section id="efficiency">
+    <h2>Efficiency</h2>
+    <p class="section-desc">User effort vs. output. Lower = more efficient. Single-round excluded.</p>
+    <div class="card">
+      <div class="tab-bar" id="eff-tabs">
+        <button class="tab-btn active" data-tab="eff-ds">Tok / Discovered+Satisfied ★</button>
+        <button class="tab-btn" data-tab="eff-cov">Tok / Dim Surfaced</button>
+      </div>
+      <div class="tab-panel active" id="eff-ds"> <div class="chart-h-md"><canvas id="chart-eff-ds"></canvas></div></div>
+      <div class="tab-panel"        id="eff-cov"><div class="chart-h-md"><canvas id="chart-eff-cov"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- K-CURVES -->
+  <section id="kcurves">
+    <h2>K-Curves — DS &amp; W-Score vs. K (all 4 PCTs)</h2>
+    <p class="section-desc">
+      Dashed lighter = lower PCT (harder) → solid darker = higher PCT (easier).
+      Active PCT is highlighted.
+    </p>
+    <div class="grid-3">
+      <div class="card fam-caption">
+        <div style="font-weight:600;margin-bottom:8px;font-size:13px">Feedback-Caption</div>
+        <div class="tab-bar"><button class="tab-btn active" data-tab="kcc-ds">DS ★</button><button class="tab-btn" data-tab="kcc-w">W-Score</button></div>
+        <div class="tab-panel active" id="kcc-ds"><div class="chart-h-sm"><canvas id="kc-caption-ds"></canvas></div></div>
+        <div class="tab-panel"        id="kcc-w"> <div class="chart-h-sm"><canvas id="kc-caption-w"></canvas></div></div>
+      </div>
+      <div class="card fam-image">
+        <div style="font-weight:600;margin-bottom:8px;font-size:13px">Feedback-Image</div>
+        <div class="tab-bar"><button class="tab-btn active" data-tab="kci-ds">DS ★</button><button class="tab-btn" data-tab="kci-w">W-Score</button></div>
+        <div class="tab-panel active" id="kci-ds"><div class="chart-h-sm"><canvas id="kc-image-ds"></canvas></div></div>
+        <div class="tab-panel"        id="kci-w"> <div class="chart-h-sm"><canvas id="kc-image-w"></canvas></div></div>
+      </div>
+      <div class="card fam-clarifmf">
+        <div style="font-weight:600;margin-bottom:8px;font-size:13px">Clarif + Feedback</div>
+        <div class="tab-bar"><button class="tab-btn active" data-tab="kccmf-ds">DS ★</button><button class="tab-btn" data-tab="kccmf-w">W-Score</button></div>
+        <div class="tab-panel active" id="kccmf-ds"><div class="chart-h-sm"><canvas id="kc-clarifmf-ds"></canvas></div></div>
+        <div class="tab-panel"        id="kccmf-w"> <div class="chart-h-sm"><canvas id="kc-clarifmf-w"></canvas></div></div>
+      </div>
+      <div class="card fam-multiclar">
+        <div style="font-weight:600;margin-bottom:8px;font-size:13px">Multi-Clarification</div>
+        <div class="tab-bar"><button class="tab-btn active" data-tab="kcmc-ds">DS ★</button><button class="tab-btn" data-tab="kcmc-w">W-Score</button></div>
+        <div class="tab-panel active" id="kcmc-ds"><div class="chart-h-sm"><canvas id="kc-multiclar-ds"></canvas></div></div>
+        <div class="tab-panel"        id="kcmc-w"> <div class="chart-h-sm"><canvas id="kc-multiclar-w"></canvas></div></div>
+      </div>
+      <div class="card fam-ourstext">
+        <div style="font-weight:600;margin-bottom:8px;font-size:13px">Ours — Text Only</div>
+        <div class="tab-bar"><button class="tab-btn active" data-tab="kcot-ds">DS ★</button><button class="tab-btn" data-tab="kcot-w">W-Score</button></div>
+        <div class="tab-panel active" id="kcot-ds"><div class="chart-h-sm"><canvas id="kc-ourstext-ds"></canvas></div></div>
+        <div class="tab-panel"        id="kcot-w"> <div class="chart-h-sm"><canvas id="kc-ourstext-w"></canvas></div></div>
+      </div>
+      <div class="card fam-oursmulti">
+        <div style="font-weight:600;margin-bottom:8px;font-size:13px">Ours — Full (Text + Image)</div>
+        <div class="tab-bar"><button class="tab-btn active" data-tab="kcom-ds">DS ★</button><button class="tab-btn" data-tab="kcom-w">W-Score</button></div>
+        <div class="tab-panel active" id="kcom-ds"><div class="chart-h-sm"><canvas id="kc-oursmulti-ds"></canvas></div></div>
+        <div class="tab-panel"        id="kcom-w"> <div class="chart-h-sm"><canvas id="kc-oursmulti-w"></canvas></div></div>
+      </div>
+    </div>
+    <div class="legend" style="margin-top:16px;justify-content:center;">
+      <div class="legend-item"><div class="legend-dot" style="background:#94a3b8"></div>PCT 10%</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#64748b"></div>PCT 30%</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#334155"></div>PCT 50%</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#0f172a"></div>PCT 70%</div>
+    </div>
+  </section>
+</div>
+
+<footer>Proactive Design Assistant &bull; DS = interaction-conditioned discovery+satisfaction &bull; 2026</footer>
+
+<script>
+const PIPELINES=[
+  'single_round','clarification',
+  'feedback_caption/K1','feedback_caption/K3','feedback_caption/K5',
+  'feedback_image/K1','feedback_image/K3','feedback_image/K5',
+  'clarification_multi_feedback/K1','clarification_multi_feedback/K3','clarification_multi_feedback/K5',
+  'multi_clarification/K1','multi_clarification/K3','multi_clarification/K5',
+  'agent_ours_text/K1','agent_ours_text/K3','agent_ours_text/K5',
+  'agent_ours_multi/K1','agent_ours_multi/K3','agent_ours_multi/K5',
+];
+const SHORT={
+  'single_round':'Single Round','clarification':'Clarification',
+  'feedback_caption/K1':'Fb-Caption  K=1','feedback_caption/K3':'Fb-Caption  K=3','feedback_caption/K5':'Fb-Caption  K=5',
+  'feedback_image/K1':'Fb-Image    K=1','feedback_image/K3':'Fb-Image    K=3','feedback_image/K5':'Fb-Image    K=5',
+  'clarification_multi_feedback/K1':'Clarif+Fb   K=1','clarification_multi_feedback/K3':'Clarif+Fb   K=3','clarification_multi_feedback/K5':'Clarif+Fb   K=5',
+  'multi_clarification/K1':'Multi-Clar  K=1','multi_clarification/K3':'Multi-Clar  K=3','multi_clarification/K5':'Multi-Clar  K=5',
+  'agent_ours_text/K1':'Ours-Text   K=1','agent_ours_text/K3':'Ours-Text   K=3','agent_ours_text/K5':'Ours-Text   K=5',
+  'agent_ours_multi/K1':'Ours        K=1','agent_ours_multi/K3':'Ours        K=3','agent_ours_multi/K5':'Ours        K=5',
+};
+const BAR_COLOR={
+  'single_round':'#94a3b8','clarification':'#34d399',
+  'feedback_caption/K1':'#93c5fd','feedback_caption/K3':'#3b82f6','feedback_caption/K5':'#1d4ed8',
+  'feedback_image/K1':'#fcd34d','feedback_image/K3':'#f59e0b','feedback_image/K5':'#b45309',
+  'clarification_multi_feedback/K1':'#c4b5fd','clarification_multi_feedback/K3':'#8b5cf6','clarification_multi_feedback/K5':'#6d28d9',
+  'multi_clarification/K1':'#6ee7b7','multi_clarification/K3':'#10b981','multi_clarification/K5':'#065f46',
+  'agent_ours_text/K1':'#fdba74','agent_ours_text/K3':'#f97316','agent_ours_text/K5':'#9a3412',
+  'agent_ours_multi/K1':'#fca5a5','agent_ours_multi/K3':'#ef4444','agent_ours_multi/K5':'#991b1b',
+};
+const FAM_COLOR={
+  'feedback_caption':'#3b82f6','feedback_image':'#f59e0b',
+  'clarification_multi_feedback':'#8b5cf6','multi_clarification':'#10b981',
+  'agent_ours_text':'#f97316','agent_ours_multi':'#ef4444',
+};
+const PCT_STYLE={
+  '10':{alpha:'55',dash:[5,4],width:1.5,label:'PCT 10%'},
+  '30':{alpha:'88',dash:[3,3],width:1.8,label:'PCT 30%'},
+  '50':{alpha:'bb',dash:[],  width:2.0,label:'PCT 50%'},
+  '70':{alpha:'ff',dash:[],  width:2.5,label:'PCT 70%'},
+};
+
+// w, exp, lat, cre, tot, lc, cc, tpd, gen  = existing
+// ds, cond_lat, cond_cre, tpd_ds           = NEW interaction-conditioned metrics
+const ALL_METRICS={
+'10':{
+  'single_round':                    {w:50.6,exp:80.0,lat:71.1,cre:15.0,tot:7.1, lc:0.0, cc:0.0,  tpd:null, gen:0,    ds:0,  cond_lat:0.0,  cond_cre:0.0,  tpd_ds:null},
+  'clarification':                   {w:51.2,exp:60.0,lat:77.8,cre:10.0,tot:10.0,lc:4.4, cc:0.0,  tpd:186.5,gen:373,  ds:2,  cond_lat:4.4,  cond_cre:0.0,  tpd_ds:186.5},
+  'feedback_caption/K1':             {w:55.0,exp:80.0,lat:82.2,cre:10.0,tot:11.4,lc:6.7, cc:0.0,  tpd:93.3, gen:280,  ds:3,  cond_lat:6.7,  cond_cre:0.0,  tpd_ds:93.3},
+  'feedback_caption/K3':             {w:53.1,exp:60.0,lat:77.8,cre:15.0,tot:15.7,lc:11.1,cc:5.0,  tpd:119.0,gen:714,  ds:4,  cond_lat:8.9,  cond_cre:0.0,  tpd_ds:178.5},
+  'feedback_caption/K5':             {w:55.0,exp:60.0,lat:84.4,cre:10.0,tot:17.1,lc:13.3,cc:5.0,  tpd:158.6,gen:1110, ds:5,  cond_lat:11.1, cond_cre:0.0,  tpd_ds:222.0},
+  'feedback_image/K1':               {w:51.2,exp:60.0,lat:77.8,cre:10.0,tot:10.0,lc:4.4, cc:0.0,  tpd:101.0,gen:202,  ds:2,  cond_lat:4.4,  cond_cre:0.0,  tpd_ds:101.0},
+  'feedback_image/K3':               {w:61.9,exp:80.0,lat:84.4,cre:25.0,tot:14.3,lc:11.1,cc:0.0,  tpd:127.6,gen:638,  ds:5,  cond_lat:11.1, cond_cre:0.0,  tpd_ds:127.6},
+  'feedback_image/K5':               {w:59.4,exp:60.0,lat:82.2,cre:25.0,tot:20.0,lc:17.8,cc:5.0,  tpd:114.3,gen:1029, ds:8,  cond_lat:15.6, cond_cre:5.0,  tpd_ds:128.6},
+  'clarification_multi_feedback/K1': {w:55.0,exp:80.0,lat:82.2,cre:10.0,tot:14.3,lc:11.1,cc:0.0,  tpd:106.8,gen:534,  ds:5,  cond_lat:11.1, cond_cre:0.0,  tpd_ds:106.8},
+  'clarification_multi_feedback/K3': {w:55.0,exp:60.0,lat:77.8,cre:20.0,tot:20.0,lc:20.0,cc:0.0,  tpd:124.9,gen:1124, ds:9,  cond_lat:20.0, cond_cre:0.0,  tpd_ds:124.9},
+  'clarification_multi_feedback/K5': {w:53.7,exp:60.0,lat:82.2,cre:10.0,tot:22.9,lc:24.4,cc:0.0,  tpd:143.2,gen:1575, ds:10, cond_lat:22.2, cond_cre:0.0,  tpd_ds:157.5},
+  'multi_clarification/K1':          {w:60.0,exp:60.0,lat:80.0,cre:30.0,tot:12.9,lc:8.9, cc:0.0,  tpd:64.5, gen:258,  ds:0,  cond_lat:0.0,  cond_cre:0.0,  tpd_ds:null},
+  'multi_clarification/K3':          {w:65.0,exp:80.0,lat:86.7,cre:30.0,tot:14.3,lc:11.1,cc:0.0,  tpd:159.4,gen:797,  ds:4,  cond_lat:8.9,  cond_cre:0.0,  tpd_ds:199.2},
+  'multi_clarification/K5':          {w:55.0,exp:60.0,lat:77.8,cre:20.0,tot:18.6,lc:15.6,cc:5.0,  tpd:169.0,gen:1352, ds:5,  cond_lat:11.1, cond_cre:0.0,  tpd_ds:270.4},
+  'agent_ours_text/K1':              {w:58.1,exp:60.0,lat:80.0,cre:25.0,tot:14.3,lc:8.9, cc:5.0,  tpd:60.6, gen:303,  ds:0,  cond_lat:0.0,  cond_cre:0.0,  tpd_ds:null},
+  'agent_ours_text/K3':              {w:56.2,exp:60.0,lat:86.7,cre:10.0,tot:22.9,lc:17.8,cc:15.0, tpd:84.5, gen:930,  ds:7,  cond_lat:15.6, cond_cre:0.0,  tpd_ds:132.9},
+  'agent_ours_text/K5':              {w:67.5,exp:80.0,lat:91.1,cre:30.0,tot:27.1,lc:24.4,cc:15.0, tpd:98.9, gen:1385, ds:11, cond_lat:22.2, cond_cre:5.0,  tpd_ds:125.9},
+  'agent_ours_multi/K1':             {w:57.5,exp:80.0,lat:86.7,cre:10.0,tot:11.4,lc:6.7, cc:0.0,  tpd:58.0, gen:174,  ds:3,  cond_lat:6.7,  cond_cre:0.0,  tpd_ds:58.0},
+  'agent_ours_multi/K3':             {w:62.5,exp:60.0,lat:84.4,cre:30.0,tot:18.6,lc:13.3,cc:10.0, tpd:87.9, gen:703,  ds:7,  cond_lat:13.3, cond_cre:5.0,  tpd_ds:100.4},
+  'agent_ours_multi/K5':             {w:59.4,exp:80.0,lat:86.7,cre:15.0,tot:21.4,lc:17.8,cc:10.0, tpd:143.6,gen:1436, ds:8,  cond_lat:17.8, cond_cre:0.0,  tpd_ds:179.5},
+},
+'30':{
+  'single_round':                    {w:56.9,exp:86.7,lat:80.0,cre:15.0,tot:21.4,lc:0.0, cc:0.0,  tpd:null, gen:0,    ds:0,  cond_lat:0.0,  cond_cre:0.0,  tpd_ds:null},
+  'clarification':                   {w:54.4,exp:80.0,lat:77.1,cre:15.0,tot:25.7,lc:8.6, cc:0.0,  tpd:136.7,gen:410,  ds:3,  cond_lat:8.6,  cond_cre:0.0,  tpd_ds:136.7},
+  'feedback_caption/K1':             {w:53.7,exp:73.3,lat:82.9,cre:10.0,tot:24.3,lc:5.7, cc:0.0,  tpd:115.0,gen:230,  ds:1,  cond_lat:2.9,  cond_cre:0.0,  tpd_ds:230.0},
+  'feedback_caption/K3':             {w:59.4,exp:86.7,lat:85.7,cre:15.0,tot:25.7,lc:8.6, cc:0.0,  tpd:226.0,gen:678,  ds:3,  cond_lat:8.6,  cond_cre:0.0,  tpd_ds:226.0},
+  'feedback_caption/K5':             {w:58.1,exp:80.0,lat:85.7,cre:15.0,tot:27.1,lc:11.4,cc:0.0,  tpd:266.0,gen:1064, ds:2,  cond_lat:5.7,  cond_cre:0.0,  tpd_ds:532.0},
+  'feedback_image/K1':               {w:61.9,exp:80.0,lat:85.7,cre:25.0,tot:25.7,lc:5.7, cc:5.0,  tpd:82.3, gen:247,  ds:2,  cond_lat:2.9,  cond_cre:5.0,  tpd_ds:123.5},
+  'feedback_image/K3':               {w:54.4,exp:73.3,lat:80.0,cre:15.0,tot:27.1,lc:8.6, cc:5.0,  tpd:157.5,gen:630,  ds:3,  cond_lat:5.7,  cond_cre:5.0,  tpd_ds:210.0},
+  'feedback_image/K5':               {w:65.6,exp:73.3,lat:88.6,cre:35.0,tot:28.6,lc:11.4,cc:5.0,  tpd:203.2,gen:1016, ds:4,  cond_lat:8.6,  cond_cre:5.0,  tpd_ds:254.0},
+  'clarification_multi_feedback/K1': {w:58.8,exp:73.3,lat:85.7,cre:20.0,tot:28.6,lc:11.4,cc:5.0,  tpd:72.4, gen:362,  ds:5,  cond_lat:11.4, cond_cre:5.0,  tpd_ds:72.4},
+  'clarification_multi_feedback/K3': {w:60.6,exp:73.3,lat:85.7,cre:25.0,tot:32.9,lc:20.0,cc:5.0,  tpd:119.9,gen:959,  ds:7,  cond_lat:17.1, cond_cre:5.0,  tpd_ds:137.0},
+  'clarification_multi_feedback/K5': {w:53.7,exp:60.0,lat:80.0,cre:20.0,tot:34.3,lc:22.9,cc:5.0,  tpd:165.9,gen:1493, ds:0,  cond_lat:0.0,  cond_cre:0.0,  tpd_ds:null},
+  'multi_clarification/K1':          {w:51.2,exp:73.3,lat:77.1,cre:10.0,tot:25.7,lc:8.6, cc:0.0,  tpd:114.3,gen:343,  ds:3,  cond_lat:8.6,  cond_cre:0.0,  tpd_ds:114.3},
+  'multi_clarification/K3':          {w:57.5,exp:66.7,lat:85.7,cre:20.0,tot:28.6,lc:14.3,cc:0.0,  tpd:180.2,gen:901,  ds:5,  cond_lat:14.3, cond_cre:0.0,  tpd_ds:180.2},
+  'multi_clarification/K5':          {w:60.6,exp:73.3,lat:85.7,cre:25.0,tot:30.0,lc:14.3,cc:5.0,  tpd:214.5,gen:1287, ds:6,  cond_lat:14.3, cond_cre:5.0,  tpd_ds:214.5},
+  'agent_ours_text/K1':              {w:59.4,exp:73.3,lat:82.9,cre:25.0,tot:25.7,lc:5.7, cc:5.0,  tpd:94.3, gen:283,  ds:3,  cond_lat:5.7,  cond_cre:5.0,  tpd_ds:94.3},
+  'agent_ours_text/K3':              {w:73.1,exp:73.3,lat:88.6,cre:55.0,tot:34.3,lc:14.3,cc:20.0, tpd:88.6, gen:797,  ds:8,  cond_lat:11.4, cond_cre:20.0, tpd_ds:99.6},
+  'agent_ours_text/K5':              {w:60.0,exp:73.3,lat:88.6,cre:20.0,tot:37.1,lc:20.0,cc:20.0, tpd:120.4,gen:1324, ds:7,  cond_lat:17.1, cond_cre:5.0,  tpd_ds:189.1},
+  'agent_ours_multi/K1':             {w:65.6,exp:73.3,lat:88.6,cre:35.0,tot:24.3,lc:2.9, cc:5.0,  tpd:129.5,gen:259,  ds:2,  cond_lat:2.9,  cond_cre:5.0,  tpd_ds:129.5},
+  'agent_ours_multi/K3':             {w:76.9,exp:80.0,lat:94.3,cre:55.0,tot:31.4,lc:11.4,cc:15.0, tpd:126.3,gen:884,  ds:6,  cond_lat:11.4, cond_cre:10.0, tpd_ds:147.3},
+  'agent_ours_multi/K5':             {w:66.9,exp:73.3,lat:82.9,cre:45.0,tot:32.9,lc:11.4,cc:20.0, tpd:198.5,gen:1588, ds:6,  cond_lat:8.6,  cond_cre:15.0, tpd_ds:264.7},
+},
+'50':{
+  'single_round':                    {w:62.6,exp:95.4,lat:79.5,cre:22.0,tot:0.0, lc:0.0, cc:0.0,  tpd:null, gen:0.0,   ds:0.0, cond_lat:0.0,  cond_cre:0.0, tpd_ds:null},
+  'clarification':                   {w:58.1,exp:88.4,lat:75.0,cre:19.2,tot:4.2, lc:8.4, cc:0.0,  tpd:210.2,gen:326.0, ds:3.2, cond_lat:6.9,  cond_cre:0.0, tpd_ds:207.2},
+  'feedback_caption/K1':             {w:55.6,exp:86.1,lat:77.2,cre:17.3,tot:2.7, lc:5.3, cc:0.0,  tpd:151.8,gen:186.6, ds:1.7, cond_lat:3.8,  cond_cre:0.0, tpd_ds:160.0},
+  'feedback_caption/K3':             {w:58.2,exp:85.3,lat:78.6,cre:19.2,tot:5.4, lc:9.9, cc:1.0,  tpd:238.1,gen:598.0, ds:4.0, cond_lat:7.6,  cond_cre:1.0, tpd_ds:322.9},
+  'feedback_caption/K5':             {w:59.3,exp:86.9,lat:78.0,cre:21.6,tot:7.4, lc:12.9,cc:1.9,  tpd:322.5,gen:1007.2,ds:4.9, cond_lat:8.3,  cond_cre:2.0, tpd_ds:361.7},
+  'feedback_image/K1':               {w:54.6,exp:83.9,lat:78.8,cre:10.7,tot:3.2, lc:5.3, cc:1.0,  tpd:154.7,gen:201.6, ds:1.7, cond_lat:3.8,  cond_cre:0.0, tpd_ds:166.0},
+  'feedback_image/K3':               {w:59.6,exp:86.0,lat:81.0,cre:20.4,tot:7.7, lc:10.7,cc:4.8,  tpd:181.8,gen:609.8, ds:4.7, cond_lat:9.1,  cond_cre:1.0, tpd_ds:300.8},
+  'feedback_image/K5':               {w:57.2,exp:83.7,lat:75.7,cre:20.5,tot:11.6,lc:17.5,cc:5.8,  tpd:210.1,gen:1053.6,ds:8.2, cond_lat:14.4, cond_cre:3.0, tpd_ds:297.6},
+  'clarification_multi_feedback/K1': {w:56.9,exp:85.3,lat:80.2,cre:14.3,tot:5.8, lc:10.6,cc:1.0,  tpd:172.1,gen:471.0, ds:4.5, cond_lat:9.9,  cond_cre:0.0, tpd_ds:197.4},
+  'clarification_multi_feedback/K3': {w:57.8,exp:88.5,lat:76.5,cre:17.1,tot:9.2, lc:17.5,cc:1.0,  tpd:250.3,gen:1032.2,ds:6.9, cond_lat:15.2, cond_cre:0.0, tpd_ds:283.1},
+  'clarification_multi_feedback/K5': {w:57.2,exp:84.5,lat:76.5,cre:19.3,tot:11.2,lc:20.5,cc:1.9,  tpd:309.6,gen:1436.4,ds:9.2, cond_lat:19.0, cond_cre:1.0, tpd_ds:322.8},
+  'multi_clarification/K1':          {w:57.5,exp:87.6,lat:78.8,cre:15.2,tot:2.4, lc:3.8, cc:0.8,  tpd:251.8,gen:274.4, ds:1.9, cond_lat:3.1,  cond_cre:0.8, tpd_ds:238.2},
+  'multi_clarification/K3':          {w:58.6,exp:86.0,lat:81.7,cre:17.1,tot:6.8, lc:10.7,cc:2.8,  tpd:345.7,gen:932.8, ds:4.5, cond_lat:7.6,  cond_cre:1.8, tpd_ds:616.7},
+  'multi_clarification/K5':          {w:59.7,exp:81.4,lat:78.7,cre:26.6,tot:12.3,lc:16.0,cc:8.5,  tpd:252.4,gen:1433.6,ds:8.3, cond_lat:11.5, cond_cre:5.7, tpd_ds:409.2},
+  'agent_ours_text/K1':              {w:56.8,exp:84.6,lat:76.4,cre:18.0,tot:6.6, lc:6.8, cc:6.5,  tpd:146.4,gen:528.2, ds:5.3, cond_lat:6.0,  cond_cre:4.7, tpd_ds:175.4},
+  'agent_ours_text/K3':              {w:56.5,exp:81.5,lat:75.7,cre:23.4,tot:16.4,lc:19.6,cc:13.2, tpd:238.4,gen:1582.4,ds:10.8,cond_lat:15.9, cond_cre:6.7, tpd_ds:339.8},
+  'agent_ours_text/K5':              {w:59.6,exp:85.3,lat:81.7,cre:27.3,tot:23.5,lc:28.0,cc:18.9, tpd:234.8,gen:2486.4,ds:16.0,cond_lat:25.0, cond_cre:8.8, tpd_ds:329.2},
+  'agent_ours_multi/K1':             {w:56.9,exp:86.0,lat:77.2,cre:16.5,tot:4.1, lc:5.3, cc:2.9,  tpd:199.2,gen:398.4, ds:2.8, cond_lat:3.8,  cond_cre:2.0, tpd_ds:320.3},
+  'agent_ours_multi/K3':             {w:59.2,exp:83.8,lat:83.3,cre:19.5,tot:12.1,lc:13.8,cc:10.5, tpd:214.1,gen:1215.0,ds:7.6, cond_lat:12.2, cond_cre:4.0, tpd_ds:339.8},
+  'agent_ours_multi/K5':             {w:64.3,exp:87.6,lat:82.5,cre:30.8,tot:17.1,lc:19.0,cc:15.1, tpd:255.1,gen:2025.0,ds:12.2,cond_lat:16.8, cond_cre:8.6, tpd_ds:355.8},
+},
+'70':{
+  'single_round':                    {w:59.7,exp:87.3,lat:86.1,cre:15.1,tot:0.0, lc:0.0, cc:0.0,  tpd:null, gen:0.0,   ds:0.0, cond_lat:0.0,  cond_cre:0.0, tpd_ds:null},
+  'clarification':                   {w:55.8,exp:81.2,lat:84.8,cre:12.1,tot:3.2, lc:6.3, cc:0.0,  tpd:420.6,gen:420.6, ds:1.7, cond_lat:5.1,  cond_cre:0.0, tpd_ds:417.5},
+  'feedback_caption/K1':             {w:57.3,exp:81.8,lat:83.7,cre:16.3,tot:4.3, lc:7.6, cc:1.0,  tpd:161.8,gen:202.8, ds:2.1, cond_lat:6.3,  cond_cre:0.0, tpd_ds:202.8},
+  'feedback_caption/K3':             {w:58.5,exp:82.4,lat:82.3,cre:19.1,tot:6.7, lc:11.5,cc:2.0,  tpd:375.4,gen:607.6, ds:3.6, cond_lat:8.9,  cond_cre:1.0, tpd_ds:462.6},
+  'feedback_caption/K5':             {w:56.1,exp:80.7,lat:83.6,cre:14.3,tot:8.0, lc:14.1,cc:2.0,  tpd:598.1,gen:997.2, ds:3.9, cond_lat:11.6, cond_cre:0.0, tpd_ds:743.7},
+  'feedback_image/K1':               {w:56.1,exp:80.7,lat:83.7,cre:14.3,tot:4.3, lc:7.6, cc:1.0,  tpd:122.8,gen:195.6, ds:3.1, cond_lat:7.6,  cond_cre:1.0, tpd_ds:122.8},
+  'feedback_image/K3':               {w:60.5,exp:83.5,lat:81.1,cre:24.4,tot:9.8, lc:13.9,cc:5.7,  tpd:189.3,gen:599.8, ds:6.8, cond_lat:12.7, cond_cre:3.9, tpd_ds:228.7},
+  'feedback_image/K5':               {w:56.4,exp:82.3,lat:84.8,cre:20.4,tot:12.3,lc:18.9,cc:5.7,  tpd:283.7,gen:1024.4,ds:8.0, cond_lat:16.4, cond_cre:3.9, tpd_ds:348.8},
+  'clarification_multi_feedback/K1': {w:59.6,exp:84.0,lat:87.3,cre:18.1,tot:8.6, lc:15.2,cc:1.9,  tpd:200.4,gen:517.4, ds:5.0, cond_lat:11.3, cond_cre:2.0, tpd_ds:289.2},
+  'clarification_multi_feedback/K3': {w:59.7,exp:83.4,lat:83.6,cre:21.0,tot:10.3,lc:17.8,cc:2.9,  tpd:347.9,gen:1084.2,ds:6.5, cond_lat:13.9, cond_cre:2.9, tpd_ds:426.7},
+  'clarification_multi_feedback/K5': {w:59.9,exp:83.5,lat:82.4,cre:22.1,tot:13.7,lc:22.7,cc:4.8,  tpd:414.5,gen:1535.2,ds:9.1, cond_lat:17.7, cond_cre:4.9, tpd_ds:504.7},
+  'multi_clarification/K1':          {w:59.7,exp:84.5,lat:84.8,cre:18.9,tot:2.5, lc:5.0, cc:0.0,  tpd:235.3,gen:309.4, ds:1.2, cond_lat:3.7,  cond_cre:0.0, tpd_ds:212.0},
+  'multi_clarification/K3':          {w:51.8,exp:80.7,lat:83.6,cre:10.5,tot:6.7, lc:12.5,cc:1.0,  tpd:411.7,gen:1118.6,ds:3.3, cond_lat:10.0, cond_cre:0.0, tpd_ds:569.9},
+  'multi_clarification/K5':          {w:56.4,exp:80.7,lat:83.6,cre:15.2,tot:8.7, lc:13.8,cc:3.7,  tpd:396.2,gen:1612.4,ds:4.3, cond_lat:11.3, cond_cre:0.8, tpd_ds:690.1},
+  'agent_ours_text/K1':              {w:64.5,exp:81.3,lat:86.2,cre:35.0,tot:7.6, lc:7.6, cc:7.6,  tpd:176.9,gen:480.0, ds:6.6, cond_lat:6.3,  cond_cre:6.9, tpd_ds:242.1},
+  'agent_ours_text/K3':              {w:61.7,exp:79.6,lat:87.4,cre:28.7,tot:16.8,lc:16.5,cc:17.0, tpd:257.1,gen:1510.8,ds:11.0,cond_lat:14.0, cond_cre:9.5, tpd_ds:373.4},
+  'agent_ours_text/K5':              {w:56.2,exp:79.6,lat:87.4,cre:25.0,tot:24.5,lc:29.2,cc:19.9, tpd:307.1,gen:2434.8,ds:12.2,cond_lat:26.7, cond_cre:4.9, tpd_ds:514.9},
+  'agent_ours_multi/K1':             {w:58.4,exp:81.8,lat:82.3,cre:25.7,tot:5.1, lc:6.3, cc:3.9,  tpd:212.9,gen:372.2, ds:4.1, cond_lat:6.3,  cond_cre:3.0, tpd_ds:239.6},
+  'agent_ours_multi/K3':             {w:63.5,exp:84.0,lat:84.8,cre:29.7,tot:14.9,lc:16.6,cc:13.3, tpd:262.7,gen:1372.6,ds:9.1, cond_lat:14.0, cond_cre:6.7, tpd_ds:393.5},
+  'agent_ours_multi/K5':             {w:56.5,exp:84.0,lat:86.1,cre:21.9,tot:19.4,lc:22.9,cc:16.0, tpd:372.7,gen:2467.8,ds:10.7,cond_lat:19.1, cond_cre:6.6, tpd_ds:595.2},
+},
+};
+
+Chart.defaults.color='#475569';Chart.defaults.borderColor='#e2e8f0';
+Chart.defaults.font.family='Inter,system-ui,sans-serif';Chart.defaults.font.size=12;
+const GRID={color:'#f1f5f9',borderColor:'#e2e8f0'};
+
+const CHARTS={};
+let currentPct='10';
+
+function initHBar(id,metricKey,maxVal){
+  maxVal=maxVal||100;
+  const ctx=document.getElementById(id);if(!ctx)return;
+  CHARTS[id]=new Chart(ctx,{
+    type:'bar',
+    data:{labels:PIPELINES.map(p=>SHORT[p]),
+      datasets:[{data:[],backgroundColor:PIPELINES.map(p=>BAR_COLOR[p]+'cc'),
+        borderColor:PIPELINES.map(p=>BAR_COLOR[p]),borderWidth:1.5,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`  ${c.parsed.x.toFixed(1)}%`}}},
+      scales:{x:{min:0,max:maxVal,grid:GRID,ticks:{callback:v=>v+'%'}},
+              y:{grid:{display:false},ticks:{font:{size:11},color:'#334155'}}}}
+  });
+  CHARTS[id]._metricKey=metricKey;
+}
+
+function initEffBar(id,metricKey){
+  const ctx=document.getElementById(id);if(!ctx)return;
+  CHARTS[id]=new Chart(ctx,{
+    type:'bar',
+    data:{labels:[],datasets:[{data:[],backgroundColor:[],borderColor:[],borderWidth:1.5,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`  ${c.parsed.x.toFixed(1)} tok`}}},
+      scales:{x:{min:0,grid:GRID},y:{grid:{display:false},ticks:{font:{size:11},color:'#334155'}}}}
+  });
+  CHARTS[id]._metricKey=metricKey;
+}
+
+function initKLine(dsId,wId,family){
+  const color=FAM_COLOR[family];
+  [{id:dsId,key:'ds'},{id:wId,key:'w'}].forEach(({id,key})=>{
+    const ctx=document.getElementById(id);if(!ctx)return;
+    const datasets=['10','30','50','70'].map(p=>{
+      const s=PCT_STYLE[p];
+      return{label:s.label,data:[],borderColor:color+s.alpha,backgroundColor:color+'11',
+        borderDash:s.dash,borderWidth:s.width,tension:0.3,pointRadius:4,pointHoverRadius:6,fill:false};
+    });
+    CHARTS[id]=new Chart(ctx,{
+      type:'line',
+      data:{labels:['K=1','K=3','K=5'],datasets},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:c=>`  ${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`}}},
+        scales:{x:{grid:GRID},y:{min:0,max:35,grid:GRID,ticks:{callback:v=>v+'%'}}}}
+    });
+    CHARTS[id]._family=family;CHARTS[id]._key=key;
+  });
+}
+
+function updateAll(pct){
+  currentPct=pct;
+  const m=ALL_METRICS[pct];
+  document.getElementById('pct-display').textContent=pct+'%';
+
+  // simple hbars (fixed max)
+  ['chart-ds','chart-wscore','chart-exp','chart-lat','chart-cre',
+   'chart-cov-lat','chart-cov-cre','chart-cov-tot','chart-cond-lat','chart-cond-cre'].forEach(id=>{
+    const c=CHARTS[id];if(!c)return;
+    c.data.datasets[0].data=PIPELINES.map(p=>m[p][c._metricKey]);
+    c.update('none');
+  });
+
+  // efficiency bars (dynamic max + filtered labels)
+  ['chart-eff-ds','chart-eff-cov'].forEach(id=>{
+    const c=CHARTS[id];if(!c)return;
+    const key=c._metricKey;
+    const filtered=PIPELINES.filter(p=>m[p][key]!==null&&m[p][key]!==undefined&&m[p][key]>0);
+    const vals=filtered.map(p=>m[p][key]);
+    c.data.labels=filtered.map(p=>SHORT[p]);
+    c.data.datasets[0].data=vals;
+    c.data.datasets[0].backgroundColor=filtered.map(p=>BAR_COLOR[p]+'cc');
+    c.data.datasets[0].borderColor=filtered.map(p=>BAR_COLOR[p]);
+    c.options.scales.x.max=Math.ceil(Math.max(...vals)*1.1/100)*100;
+    c.update('none');
+  });
+
+  // k-lines
+  const m10=ALL_METRICS['10'],m30=ALL_METRICS['30'],m50=ALL_METRICS['50'],m70=ALL_METRICS['70'];
+  Object.values(CHARTS).forEach(c=>{
+    if(!c._family)return;
+    const {family,key}=c;
+    [m10,m30,m50,m70].forEach((mp,i)=>{
+      const s=PCT_STYLE[['10','30','50','70'][i]];
+      c.data.datasets[i].data=[1,3,5].map(k=>mp[`${c._family}/K${k}`][c._key]);
+      c.data.datasets[i].borderWidth=(['10','30','50','70'][i]===pct)?3.5:s.width;
+      c.data.datasets[i].pointRadius=(['10','30','50','70'][i]===pct)?6:3;
+    });
+    // auto-scale y for DS (max ~25%), fixed 100 for w
+    const allVals=c.data.datasets.flatMap(d=>d.data).filter(v=>v!=null);
+    if(allVals.length){
+      if(c._key==='ds') c.options.scales.y.max=Math.ceil(Math.max(...allVals)*1.15/5)*5;
+      else c.options.scales.y.max=100;
+    }
+    c.update('none');
+  });
+}
+
+// Init hbars
+initHBar('chart-ds','ds',35);
+initHBar('chart-wscore','w',100);
+initHBar('chart-exp','exp',100);
+initHBar('chart-lat','lat',100);
+initHBar('chart-cre','cre',100);
+initHBar('chart-cov-lat','lc',100);
+initHBar('chart-cov-cre','cc',100);
+initHBar('chart-cov-tot','tot',100);
+initHBar('chart-cond-lat','cond_lat',35);
+initHBar('chart-cond-cre','cond_cre',35);
+initEffBar('chart-eff-ds','tpd_ds');
+initEffBar('chart-eff-cov','tpd');
+
+initKLine('kc-caption-ds',   'kc-caption-w',   'feedback_caption');
+initKLine('kc-image-ds',     'kc-image-w',     'feedback_image');
+initKLine('kc-clarifmf-ds',  'kc-clarifmf-w',  'clarification_multi_feedback');
+initKLine('kc-multiclar-ds', 'kc-multiclar-w', 'multi_clarification');
+initKLine('kc-ourstext-ds',  'kc-ourstext-w',  'agent_ours_text');
+initKLine('kc-oursmulti-ds', 'kc-oursmulti-w', 'agent_ours_multi');
+
+updateAll('10');
+
+document.querySelectorAll('.pct-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.pct-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');updateAll(btn.dataset.pct);
+  });
+});
+document.querySelectorAll('.tab-bar').forEach(bar=>{
+  bar.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      bar.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const scope=btn.closest('.card')||document;
+      scope.querySelectorAll('.tab-panel').forEach(p=>{p.classList.toggle('active',p.id===btn.dataset.tab);});
+    });
+  });
+});
+</script>
+</body>
+</html>

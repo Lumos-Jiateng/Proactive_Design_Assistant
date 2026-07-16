@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proactive Design Assistant — Results</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text2: #475569;
+    --text3: #94a3b8;
+    --accent: #4f46e5;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    display: flex; align-items: center; gap: 4px;
+    padding: 10px 28px;
+    overflow-x: auto;
+  }
+  .nav-title { font-weight: 700; color: var(--accent); white-space: nowrap; margin-right: 16px; font-size: 15px; }
+  nav a {
+    color: var(--text2); text-decoration: none; font-size: 13px;
+    padding: 5px 14px; border-radius: 6px; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  nav a:hover { background: var(--bg); color: var(--text); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  section { margin-bottom: 56px; scroll-margin-top: 64px; }
+  h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .section-desc { color: var(--text2); font-size: 13px; margin-bottom: 18px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+
+  .controls { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  label { font-size: 13px; color: var(--text2); }
+  select {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 5px 12px; border-radius: 6px; font-size: 13px; cursor: pointer;
+  }
+
+  .tab-bar { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text2); padding: 5px 14px; border-radius: 6px;
+    cursor: pointer; font-size: 13px; transition: .15s; font-weight: 500;
+  }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+  .tab-btn:hover:not(.active) { border-color: #94a3b8; color: var(--text); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .chart-h { position: relative; height: 520px; }
+  .chart-h-sm { position: relative; height: 280px; }
+  .chart-h-md { position: relative; height: 420px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media(max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .pct-tabs { display: flex; gap: 6px; }
+  .pct-btn {
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text2); padding: 4px 14px; border-radius: 20px;
+    cursor: pointer; font-size: 12px; font-weight: 600; transition: .15s;
+  }
+  .pct-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .intro-meta { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; margin-bottom: 28px; }
+  .meta-pill {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 18px;
+    display: flex; flex-direction: column; align-items: center; min-width: 120px;
+  }
+  .meta-val { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .meta-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  footer { text-align: center; color: var(--text3); font-size: 12px; padding: 24px 0; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-title">Proactive Design Results</span>
+  <a href="#wscore">W-Score</a>
+  <a href="#coverage">Coverage</a>
+  <a href="#tiers">Tier Satisfaction</a>
+  <a href="#kcurves">K-Curves</a>
+  <a href="#efficiency">Efficiency</a>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:36px">
+    <h1>Proactive Design Assistant — Experiment Results</h1>
+    <p style="color:var(--text2);font-size:14px;margin-top:6px">
+      20 pipelines × 4 explicit-intent levels (PCT) × 5 designers. All values averaged across cases 000–004.
+      K = number of feedback turns before the evaluated image.
+    </p>
+    <div class="intro-meta">
+      <div class="meta-pill"><span class="meta-val">20</span><span class="meta-lbl">Pipelines</span></div>
+      <div class="meta-pill"><span class="meta-val">4</span><span class="meta-lbl">PCT levels</span></div>
+      <div class="meta-pill"><span class="meta-val">5</span><span class="meta-lbl">Designers (avg)</span></div>
+      <div class="meta-pill"><span class="meta-val">400</span><span class="meta-lbl">Total runs</span></div>
+    </div>
+  </div>
+
+  <!-- ─── W-SCORE ──────────────────────────────── -->
+  <section id="wscore">
+    <h2>VLM Quality Score (W-Score)</h2>
+    <p class="section-desc">Weighted VLM judge score 0–100. Higher = the generated image better satisfies the designer's full intent. Select a PCT level to compare all pipelines.</p>
+    <div class="card">
+      <div class="controls">
+        <label>PCT Level:</label>
+        <div class="pct-tabs" id="wscore-pct">
+          <button class="pct-btn active" data-idx="0">10%</button>
+          <button class="pct-btn" data-idx="1">30%</button>
+          <button class="pct-btn" data-idx="2">50%</button>
+          <button class="pct-btn" data-idx="3">70%</button>
+        </div>
+      </div>
+      <div class="chart-h"><canvas id="chart-wscore"></canvas></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── COVERAGE ─────────────────────────────── -->
+  <section id="coverage">
+    <h2>Discovery Coverage</h2>
+    <p class="section-desc">Percentage of user intents actively surfaced through conversation. Explicit intents are always 100% (stated in the brief). Latent and creative dims must be elicited.</p>
+    <div class="card">
+      <div class="controls">
+        <div class="tab-bar" id="cov-metric-tabs">
+          <button class="tab-btn active" data-tab="cov-latent-panel">Latent Coverage</button>
+          <button class="tab-btn" data-tab="cov-creative-panel">Creative Coverage</button>
+          <button class="tab-btn" data-tab="cov-total-panel">Total Coverage</button>
+        </div>
+      </div>
+      <div class="controls" style="margin-top:-6px;margin-bottom:4px">
+        <label>PCT Level:</label>
+        <div class="pct-tabs" id="cov-pct">
+          <button class="pct-btn active" data-idx="0">10%</button>
+          <button class="pct-btn" data-idx="1">30%</button>
+          <button class="pct-btn" data-idx="2">50%</button>
+          <button class="pct-btn" data-idx="3">70%</button>
+        </div>
+      </div>
+      <div class="tab-panel active" id="cov-latent-panel">
+        <div class="chart-h"><canvas id="chart-cov-lat"></canvas></div>
+      </div>
+      <div class="tab-panel" id="cov-creative-panel">
+        <div class="chart-h"><canvas id="chart-cov-cre"></canvas></div>
+      </div>
+      <div class="tab-panel" id="cov-total-panel">
+        <div class="chart-h"><canvas id="chart-cov-tot"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── TIER SATISFACTION ─────────────────────── -->
+  <section id="tiers">
+    <h2>Tier Satisfaction</h2>
+    <p class="section-desc">How well the final image satisfies each tier of intent: explicit (in brief), latent (unstated preferences), creative (aesthetic choices).</p>
+    <div class="card">
+      <div class="controls">
+        <label>PCT Level:</label>
+        <div class="pct-tabs" id="tier-pct">
+          <button class="pct-btn active" data-idx="0">10%</button>
+          <button class="pct-btn" data-idx="1">30%</button>
+          <button class="pct-btn" data-idx="2">50%</button>
+          <button class="pct-btn" data-idx="3">70%</button>
+        </div>
+      </div>
+      <div class="chart-h"><canvas id="chart-tiers"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>Explicit Satisfaction</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>Latent Satisfaction</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Creative Satisfaction</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── K-CURVES ─────────────────────────────── -->
+  <section id="kcurves">
+    <h2>K-Curve Analysis</h2>
+    <p class="section-desc">How each multi-round family improves as feedback turns K go from 1 → 3 → 5. Each line is one PCT level. W-Score and Total Coverage shown per family.</p>
+    <div class="grid-2">
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:4px;color:#1d4ed8">Multi-Round Caption</div>
+        <div class="tab-bar" id="kc-caption-tabs">
+          <button class="tab-btn active" data-tab="kcc-w">W-Score</button>
+          <button class="tab-btn" data-tab="kcc-cov">Coverage</button>
+        </div>
+        <div class="tab-panel active" id="kcc-w"><div class="chart-h-sm"><canvas id="chart-kc-caption-w"></canvas></div></div>
+        <div class="tab-panel" id="kcc-cov"><div class="chart-h-sm"><canvas id="chart-kc-caption-cov"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:4px;color:#b45309">Multi-Round Image</div>
+        <div class="tab-bar" id="kc-image-tabs">
+          <button class="tab-btn active" data-tab="kci-w">W-Score</button>
+          <button class="tab-btn" data-tab="kci-cov">Coverage</button>
+        </div>
+        <div class="tab-panel active" id="kci-w"><div class="chart-h-sm"><canvas id="chart-kc-image-w"></canvas></div></div>
+        <div class="tab-panel" id="kci-cov"><div class="chart-h-sm"><canvas id="chart-kc-image-cov"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:4px;color:#7c3aed">Clarification + Multi</div>
+        <div class="tab-bar" id="kc-clarifm-tabs">
+          <button class="tab-btn active" data-tab="kccm-w">W-Score</button>
+          <button class="tab-btn" data-tab="kccm-cov">Coverage</button>
+        </div>
+        <div class="tab-panel active" id="kccm-w"><div class="chart-h-sm"><canvas id="chart-kc-clarifm-w"></canvas></div></div>
+        <div class="tab-panel" id="kccm-cov"><div class="chart-h-sm"><canvas id="chart-kc-clarifm-cov"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:4px;color:#dc2626">Ours Multi-Round</div>
+        <div class="tab-bar" id="kc-oursm-tabs">
+          <button class="tab-btn active" data-tab="kcom-w">W-Score</button>
+          <button class="tab-btn" data-tab="kcom-cov">Coverage</button>
+        </div>
+        <div class="tab-panel active" id="kcom-w"><div class="chart-h-sm"><canvas id="chart-kc-oursm-w"></canvas></div></div>
+        <div class="tab-panel" id="kcom-cov"><div class="chart-h-sm"><canvas id="chart-kc-oursm-cov"></canvas></div></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── EFFICIENCY ────────────────────────────── -->
+  <section id="efficiency">
+    <h2>Token Efficiency</h2>
+    <p class="section-desc">Tokens generated per intent discovered. Lower = more efficient. Single Round excluded (zero discoveries). Single-turn pipelines included when they surface latent dims.</p>
+    <div class="card">
+      <div class="controls">
+        <label>PCT Level:</label>
+        <div class="pct-tabs" id="eff-pct">
+          <button class="pct-btn active" data-idx="0">10%</button>
+          <button class="pct-btn" data-idx="1">30%</button>
+          <button class="pct-btn" data-idx="2">50%</button>
+          <button class="pct-btn" data-idx="3">70%</button>
+        </div>
+      </div>
+      <div class="chart-h-md"><canvas id="chart-eff"></canvas></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>Proactive Design Assistant &bull; Case 000 &bull; 2026</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const PCTS = [10, 30, 50, 70];
+
+const PIPELINES = [
+  'single_round','clarification',
+  'feedback_caption/K1','feedback_caption/K3','feedback_caption/K5',
+  'feedback_image/K1','feedback_image/K3','feedback_image/K5',
+  'clarification_multi_feedback/K1','clarification_multi_feedback/K3','clarification_multi_feedback/K5',
+  'multi_clarification/K1','multi_clarification/K3','multi_clarification/K5',
+  'agent_ours_text/K1','agent_ours_text/K3','agent_ours_text/K5',
+  'agent_ours_multi/K1','agent_ours_multi/K3','agent_ours_multi/K5',
+];
+
+const SHORT = {
+  'single_round':                      'Single Round',
+  'clarification':                     'Clarification',
+  'feedback_caption/K1':               'Fb-Caption K=1',
+  'feedback_caption/K3':               'Fb-Caption K=3',
+  'feedback_caption/K5':               'Fb-Caption K=5',
+  'feedback_image/K1':                 'Fb-Image   K=1',
+  'feedback_image/K3':                 'Fb-Image   K=3',
+  'feedback_image/K5':                 'Fb-Image   K=5',
+  'clarification_multi_feedback/K1':   'Clarif+Fb  K=1',
+  'clarification_multi_feedback/K3':   'Clarif+Fb  K=3',
+  'clarification_multi_feedback/K5':   'Clarif+Fb  K=5',
+  'multi_clarification/K1':            'Multi-Clar K=1',
+  'multi_clarification/K3':            'Multi-Clar K=3',
+  'multi_clarification/K5':            'Multi-Clar K=5',
+  'agent_ours_text/K1':                'Ours-Text  K=1',
+  'agent_ours_text/K3':                'Ours-Text  K=3',
+  'agent_ours_text/K5':                'Ours-Text  K=5',
+  'agent_ours_multi/K1':               'Ours       K=1',
+  'agent_ours_multi/K3':               'Ours       K=3',
+  'agent_ours_multi/K5':               'Ours       K=5',
+};
+
+// Bar color per pipeline (light-theme friendly)
+const BAR_COLOR = {
+  'single_round':                      '#94a3b8',
+  'clarification':                     '#34d399',
+  'feedback_caption/K1':               '#93c5fd',
+  'feedback_caption/K3':               '#3b82f6',
+  'feedback_caption/K5':               '#1d4ed8',
+  'feedback_image/K1':                 '#fcd34d',
+  'feedback_image/K3':                 '#f59e0b',
+  'feedback_image/K5':                 '#b45309',
+  'clarification_multi_feedback/K1':   '#c4b5fd',
+  'clarification_multi_feedback/K3':   '#8b5cf6',
+  'clarification_multi_feedback/K5':   '#6d28d9',
+  'multi_clarification/K1':            '#6ee7b7',
+  'multi_clarification/K3':            '#10b981',
+  'multi_clarification/K5':            '#065f46',
+  'agent_ours_text/K1':                '#fdba74',
+  'agent_ours_text/K3':                '#f97316',
+  'agent_ours_text/K5':                '#9a3412',
+  'agent_ours_multi/K1':               '#fca5a5',
+  'agent_ours_multi/K3':               '#ef4444',
+  'agent_ours_multi/K5':               '#991b1b',
+};
+
+const PCT_COLORS = ['#4f46e5','#059669','#d97706','#dc2626'];
+const PCT_BG = ['rgba(79,70,229,.15)','rgba(5,150,105,.15)','rgba(217,119,6,.15)','rgba(220,38,38,.15)'];
+
+// metrics[pct_idx][pipe] = {w, exp, lat, cre, tot, lc, cc, tpd, gen}
+// All values averaged across cases 000–004 (5 designers)
+// null = not yet run (new pipelines: multi_clarification, agent_ours_text)
+const METRICS = [
+  {  // PCT=10%
+    'single_round':                     {w:28.8,exp:57.3,lat:43.9,cre:1.9, tot:6.8, lc:0.0, cc:0.0,tpd:null,gen:0.0},
+    'clarification':                    {w:41.5,exp:76.7,lat:66.9,cre:6.8, tot:13.9,lc:10.6,cc:1.0, tpd:81.8, gen:373.2},
+    'feedback_caption/K1':              {w:41.0,exp:72.7,lat:62.0,cre:7.7, tot:9.8, lc:4.7, cc:0.0, tpd:104.4,gen:202.6},
+    'feedback_caption/K3':              {w:45.3,exp:80.7,lat:70.3,cre:6.8, tot:14.7,lc:12.3,cc:0.0, tpd:109.9,gen:618.6},
+    'feedback_caption/K5':              {w:49.6,exp:85.3,lat:72.9,cre:14.5,tot:18.9,lc:17.9,cc:1.9, tpd:133.6,gen:1023.8},
+    'feedback_image/K1':                {w:38.3,exp:76.0,lat:61.5,cre:4.0, tot:10.3,lc:5.5, cc:0.0, tpd:111.8,gen:223.8},
+    'feedback_image/K3':                {w:49.1,exp:88.0,lat:72.0,cre:9.7, tot:16.1,lc:14.4,cc:0.0, tpd:103.2,gen:644.6},
+    'feedback_image/K5':                {w:48.3,exp:72.7,lat:73.2,cre:7.7, tot:18.2,lc:17.9,cc:0.0, tpd:127.8,gen:1046.0},
+    'clarification_multi_feedback/K1':  {w:49.2,exp:77.3,lat:72.8,cre:10.6,tot:13.6,lc:10.6,cc:0.0, tpd:102.3,gen:423.2},
+    'clarification_multi_feedback/K3':  {w:47.7,exp:77.3,lat:74.1,cre:5.9, tot:19.9,lc:20.5,cc:0.0, tpd:104.7,gen:1001.0},
+    'clarification_multi_feedback/K5':  {w:51.0,exp:80.7,lat:76.7,cre:11.7,tot:22.4,lc:24.3,cc:0.0, tpd:128.2,gen:1426.8},
+    'multi_clarification/K1':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'multi_clarification/K3':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'multi_clarification/K5':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K1':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K3':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K5':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_multi/K1':              {w:45.3,exp:77.3,lat:66.9,cre:8.7, tot:11.4,lc:7.2, cc:0.0, tpd:90.8, gen:304.4},
+    'agent_ours_multi/K3':              {w:48.8,exp:80.7,lat:74.1,cre:19.1,tot:19.9,lc:17.8,cc:5.6, tpd:113.4,gen:1099.0},
+    'agent_ours_multi/K5':              {w:48.2,exp:80.7,lat:73.7,cre:15.6,tot:25.9,lc:25.9,cc:8.4, tpd:137.5,gen:1910.0},
+  },
+  {  // PCT=30%
+    'single_round':                     {w:56.9,exp:91.2,lat:75.7,cre:20.3,tot:21.5,lc:0.0, cc:0.0, tpd:null, gen:0.0},
+    'clarification':                    {w:57.2,exp:87.4,lat:79.1,cre:19.4,tot:26.7,lc:9.9, cc:1.0, tpd:148.0,gen:432.4},
+    'feedback_caption/K1':              {w:55.3,exp:82.2,lat:78.5,cre:15.4,tot:25.1,lc:6.1, cc:1.9, tpd:92.7, gen:231.4},
+    'feedback_caption/K3':              {w:60.7,exp:88.8,lat:82.4,cre:30.8,tot:28.1,lc:11.6,cc:2.9, tpd:138.3,gen:651.6},
+    'feedback_caption/K5':              {w:62.3,exp:86.0,lat:82.9,cre:27.2,tot:30.0,lc:13.8,cc:5.8, tpd:178.2,gen:1065.6},
+    'feedback_image/K1':                {w:56.8,exp:83.7,lat:79.6,cre:17.5,tot:24.6,lc:6.1, cc:0.0, tpd:97.6, gen:210.6},
+    'feedback_image/K3':                {w:55.9,exp:82.4,lat:77.4,cre:18.3,tot:27.0,lc:9.3, cc:2.8, tpd:171.3,gen:604.6},
+    'feedback_image/K5':                {w:57.3,exp:82.4,lat:77.9,cre:25.9,tot:31.1,lc:15.5,cc:6.6, tpd:170.0,gen:1042.6},
+    'clarification_multi_feedback/K1':  {w:56.5,exp:89.9,lat:79.6,cre:13.4,tot:27.8,lc:11.6,cc:1.9, tpd:104.1,gen:443.0},
+    'clarification_multi_feedback/K3':  {w:57.0,exp:84.8,lat:78.5,cre:23.1,tot:31.1,lc:16.0,cc:5.7, tpd:160.5,gen:1015.0},
+    'clarification_multi_feedback/K5':  {w:57.4,exp:82.4,lat:80.7,cre:18.4,tot:32.7,lc:19.3,cc:5.7, tpd:199.7,gen:1509.2},
+    'multi_clarification/K1':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'multi_clarification/K3':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'multi_clarification/K5':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K1':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K3':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K5':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_multi/K1':              {w:57.5,exp:83.6,lat:77.9,cre:21.4,tot:24.2,lc:4.4, cc:1.8, tpd:140.9,gen:257.6},
+    'agent_ours_multi/K3':              {w:57.7,exp:82.3,lat:81.8,cre:25.3,tot:31.0,lc:14.9,cc:7.5, tpd:185.6,gen:1166.4},
+    'agent_ours_multi/K5':              {w:61.0,exp:84.9,lat:82.9,cre:31.9,tot:35.1,lc:20.9,cc:11.2,tpd:201.1,gen:1963.2},
+  },
+  {  // PCT=50%
+    'single_round':                     {w:62.6,exp:95.4,lat:79.5,cre:22.0,tot:35.2,lc:0.0, cc:0.0, tpd:null, gen:0.0},
+    'clarification':                    {w:58.0,exp:88.4,lat:75.0,cre:19.2,tot:38.2,lc:8.4, cc:0.0, tpd:210.2,gen:326.0},
+    'feedback_caption/K1':              {w:55.6,exp:86.1,lat:77.2,cre:17.3,tot:37.1,lc:5.3, cc:0.0, tpd:151.8,gen:186.6},
+    'feedback_caption/K3':              {w:58.2,exp:85.3,lat:78.6,cre:19.2,tot:39.0,lc:9.9, cc:1.0, tpd:238.1,gen:598.0},
+    'feedback_caption/K5':              {w:59.3,exp:86.9,lat:78.0,cre:21.6,tot:40.4,lc:12.9,cc:1.9, tpd:322.5,gen:1007.2},
+    'feedback_image/K1':                {w:54.6,exp:83.9,lat:78.8,cre:10.7,tot:37.3,lc:5.3, cc:1.0, tpd:154.7,gen:201.6},
+    'feedback_image/K3':                {w:59.6,exp:86.0,lat:81.0,cre:20.4,tot:40.4,lc:10.7,cc:4.8, tpd:181.8,gen:609.8},
+    'feedback_image/K5':                {w:57.2,exp:83.7,lat:75.7,cre:20.5,tot:43.1,lc:17.5,cc:5.8, tpd:210.1,gen:1053.6},
+    'clarification_multi_feedback/K1':  {w:56.9,exp:85.3,lat:80.2,cre:14.3,tot:39.3,lc:10.6,cc:1.0, tpd:172.1,gen:471.0},
+    'clarification_multi_feedback/K3':  {w:57.8,exp:88.5,lat:76.5,cre:17.1,tot:41.7,lc:17.5,cc:1.0, tpd:250.3,gen:1032.2},
+    'clarification_multi_feedback/K5':  {w:57.2,exp:84.5,lat:76.5,cre:19.3,tot:43.1,lc:20.5,cc:1.9, tpd:309.6,gen:1436.4},
+    'multi_clarification/K1':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'multi_clarification/K3':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'multi_clarification/K5':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K1':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K3':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K5':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_multi/K1':              {w:61.9,exp:89.1,lat:79.6,cre:25.3,tot:37.9,lc:6.1, cc:1.9, tpd:142.6,gen:273.4},
+    'agent_ours_multi/K3':              {w:60.6,exp:85.3,lat:81.7,cre:23.4,tot:43.9,lc:16.0,cc:10.5,tpd:174.1,gen:1059.0},
+    'agent_ours_multi/K5':              {w:63.8,exp:86.8,lat:78.8,cre:33.1,tot:46.9,lc:20.6,cc:15.2,tpd:221.8,gen:1842.0},
+  },
+  {  // PCT=70%
+    'single_round':                     {w:59.7,exp:87.3,lat:86.1,cre:15.1,tot:49.3,lc:0.0, cc:0.0, tpd:null, gen:0.0},
+    'clarification':                    {w:55.8,exp:81.2,lat:84.8,cre:12.1,tot:50.7,lc:6.3, cc:0.0, tpd:420.6,gen:420.6},
+    'feedback_caption/K1':              {w:57.3,exp:81.8,lat:83.7,cre:16.3,tot:51.3,lc:7.6, cc:1.0, tpd:161.8,gen:202.8},
+    'feedback_caption/K3':              {w:58.5,exp:82.4,lat:82.3,cre:19.1,tot:52.4,lc:11.5,cc:2.0, tpd:375.4,gen:607.6},
+    'feedback_caption/K5':              {w:56.1,exp:80.7,lat:83.6,cre:14.3,tot:53.0,lc:14.1,cc:2.0, tpd:598.1,gen:997.2},
+    'feedback_image/K1':                {w:56.1,exp:80.7,lat:83.7,cre:14.3,tot:51.2,lc:7.6, cc:1.0, tpd:122.8,gen:195.6},
+    'feedback_image/K3':                {w:60.5,exp:83.5,lat:81.1,cre:24.4,tot:54.0,lc:13.9,cc:5.7, tpd:189.3,gen:599.8},
+    'feedback_image/K5':                {w:56.4,exp:82.3,lat:84.8,cre:20.4,tot:55.0,lc:18.9,cc:5.7, tpd:283.7,gen:1024.4},
+    'clarification_multi_feedback/K1':  {w:59.6,exp:84.0,lat:87.3,cre:18.1,tot:53.2,lc:15.2,cc:1.9, tpd:200.4,gen:517.4},
+    'clarification_multi_feedback/K3':  {w:59.7,exp:83.4,lat:83.6,cre:21.0,tot:54.0,lc:17.8,cc:2.9, tpd:347.9,gen:1084.2},
+    'clarification_multi_feedback/K5':  {w:59.9,exp:83.5,lat:82.4,cre:22.1,tot:55.6,lc:22.7,cc:4.8, tpd:414.5,gen:1535.2},
+    'multi_clarification/K1':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'multi_clarification/K3':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'multi_clarification/K5':           {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K1':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K3':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_text/K5':               {w:null,exp:null,lat:null,cre:null,tot:null,lc:null,cc:null,tpd:null,gen:null},
+    'agent_ours_multi/K1':              {w:54.5,exp:80.1,lat:86.1,cre:21.1,tot:51.0,lc:6.3, cc:1.0, tpd:244.8,gen:294.0},
+    'agent_ours_multi/K3':              {w:64.1,exp:84.0,lat:88.6,cre:29.8,tot:56.1,lc:20.4,cc:8.5, tpd:224.6,gen:1110.8},
+    'agent_ours_multi/K5':              {w:53.2,exp:83.4,lat:87.4,cre:29.8,tot:58.3,lc:24.1,cc:13.3,tpd:293.8,gen:1803.0},
+  },
+];
+
+// ═══════════════════════════════════════════════
+// CHART DEFAULTS (light theme)
+// ═══════════════════════════════════════════════
+Chart.defaults.color = '#475569';
+Chart.defaults.borderColor = '#e2e8f0';
+Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+Chart.defaults.font.size = 12;
+
+const GRID = { color: '#f1f5f9', borderColor: '#e2e8f0' };
+
+// horizontal bar chart factory
+function makeHBar(id, pctIdx, metricKey, title) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return null;
+  const labels = PIPELINES.map(p => SHORT[p]);
+  const values = PIPELINES.map(p => METRICS[pctIdx][p][metricKey]);
+  const colors = PIPELINES.map(p => BAR_COLOR[p]);
+  return new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: title,
+        data: values,
+        backgroundColor: colors.map(c => c + 'cc'),
+        borderColor: colors,
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `  ${c.parsed.x.toFixed(1)}%` } }
+      },
+      scales: {
+        x: { min: 0, max: 100, grid: GRID, ticks: { callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#334155' } }
+      }
+    }
+  });
+}
+
+// grouped horizontal bar (tier satisfaction)
+function makeTierBar(id, pctIdx) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return null;
+  const labels = PIPELINES.map(p => SHORT[p]);
+  return new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Explicit', data: PIPELINES.map(p => METRICS[pctIdx][p].exp),
+          backgroundColor: 'rgba(99,102,241,.7)', borderColor: '#6366f1', borderWidth:1, borderRadius:3 },
+        { label: 'Latent',   data: PIPELINES.map(p => METRICS[pctIdx][p].lat),
+          backgroundColor: 'rgba(16,185,129,.7)', borderColor: '#10b981', borderWidth:1, borderRadius:3 },
+        { label: 'Creative', data: PIPELINES.map(p => METRICS[pctIdx][p].cre),
+          backgroundColor: 'rgba(245,158,11,.7)',  borderColor: '#f59e0b', borderWidth:1, borderRadius:3 },
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `  ${c.dataset.label}: ${c.parsed.x.toFixed(1)}%` } }
+      },
+      scales: {
+        x: { min: 0, max: 100, grid: GRID, ticks: { callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#334155' } }
+      }
+    }
+  });
+}
+
+// line chart (K-curves)
+function makeKLine(id, family) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return null;
+  const pipes = [1,3,5].map(k => `${family}/K${k}`);
+  return new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['K = 1', 'K = 3', 'K = 5'],
+      datasets: PCTS.map((pct, pi) => ({
+        label: `PCT = ${pct}%`,
+        data: pipes.map(p => null), // filled by update
+        borderColor: PCT_COLORS[pi],
+        backgroundColor: PCT_BG[pi],
+        tension: 0.3, pointRadius: 5, pointHoverRadius: 7,
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10, padding: 12 } } },
+      scales: {
+        x: { grid: GRID },
+        y: { min: 0, max: 100, grid: GRID }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// DYNAMIC CHART STATE
+// ═══════════════════════════════════════════════
+let wscoreChart   = makeHBar('chart-wscore',   0, 'w',  'W-Score');
+let covLatChart   = makeHBar('chart-cov-lat',  0, 'lc', 'Latent Coverage %');
+let covCreChart   = makeHBar('chart-cov-cre',  0, 'cc', 'Creative Coverage %');
+let covTotChart   = makeHBar('chart-cov-tot',  0, 'tot','Total Coverage %');
+let tierChart     = makeTierBar('chart-tiers', 0);
+
+// Efficiency chart: auto-scaling, no % cap, raw token values
+function makeEffChart(id) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return null;
+  return new Chart(ctx, {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: 'Tokens per Discovery', data: [],
+      backgroundColor: [], borderColor: [], borderWidth: 1.5, borderRadius: 4 }] },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `  ${c.parsed.x.toFixed(1)} tok/disc` } }
+      },
+      scales: {
+        x: { min: 0, grid: GRID, ticks: { callback: v => v } },
+        y: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#334155' } }
+      }
+    }
+  });
+}
+let effChart = makeEffChart('chart-eff');
+
+function refreshHBar(chart, pctIdx, metricKey) {
+  if (!chart) return;
+  chart.data.datasets[0].data = PIPELINES.map(p => METRICS[pctIdx][p][metricKey]);
+  chart.update();
+}
+function refreshTier(chart, pctIdx) {
+  if (!chart) return;
+  chart.data.datasets[0].data = PIPELINES.map(p => METRICS[pctIdx][p].exp);
+  chart.data.datasets[1].data = PIPELINES.map(p => METRICS[pctIdx][p].lat);
+  chart.data.datasets[2].data = PIPELINES.map(p => METRICS[pctIdx][p].cre);
+  chart.update();
+}
+
+// Efficiency: filter nulls, auto-scale x-axis to data max
+function refreshEff(pctIdx) {
+  if (!effChart) return;
+  const filtered = PIPELINES.filter(p => METRICS[pctIdx][p].tpd !== null);
+  const vals = filtered.map(p => METRICS[pctIdx][p].tpd);
+  effChart.data.labels = filtered.map(p => SHORT[p]);
+  effChart.data.datasets[0].data = vals;
+  effChart.data.datasets[0].backgroundColor = filtered.map(p => BAR_COLOR[p] + 'cc');
+  effChart.data.datasets[0].borderColor = filtered.map(p => BAR_COLOR[p]);
+  const maxVal = Math.max(...vals);
+  effChart.options.scales.x.max = Math.ceil(maxVal * 1.1 / 50) * 50; // round up to next 50
+  effChart.update();
+}
+refreshEff(0);  // init
+
+// ═══════════════════════════════════════════════
+// PCT BUTTON GROUPS
+// ═══════════════════════════════════════════════
+function bindPctGroup(groupId, onSelect) {
+  const grp = document.getElementById(groupId);
+  if (!grp) return;
+  grp.querySelectorAll('.pct-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      grp.querySelectorAll('.pct-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      onSelect(+btn.dataset.idx);
+    });
+  });
+}
+
+bindPctGroup('wscore-pct',  i => refreshHBar(wscoreChart, i, 'w'));
+bindPctGroup('cov-pct',     i => {
+  refreshHBar(covLatChart, i, 'lc');
+  refreshHBar(covCreChart, i, 'cc');
+  refreshHBar(covTotChart, i, 'tot');
+});
+bindPctGroup('tier-pct',    i => refreshTier(tierChart, i));
+bindPctGroup('eff-pct',     i => refreshEff(i));
+
+// ═══════════════════════════════════════════════
+// K-CURVES
+// ═══════════════════════════════════════════════
+const KC_CONFIGS = [
+  { w:'chart-kc-caption-w', cov:'chart-kc-caption-cov',  family:'multi_round_caption'  },
+  { w:'chart-kc-image-w',   cov:'chart-kc-image-cov',    family:'multi_round_image'    },
+  { w:'chart-kc-clarifm-w', cov:'chart-kc-clarifm-cov',  family:'clarification_multi'  },
+  { w:'chart-kc-oursm-w',   cov:'chart-kc-oursm-cov',    family:'agent_ours_multi'     },
+];
+
+KC_CONFIGS.forEach(({ w, cov, family }) => {
+  const pipes = ['K1','K3','K5'].map(k => `${family}/${k}`);
+  [{ id: w, key: 'w' }, { id: cov, key: 'tot' }].forEach(({ id, key }) => {
+    const chart = makeKLine(id, family);
+    if (!chart) return;
+    PCTS.forEach((pct, pi) => {
+      chart.data.datasets[pi].data = pipes.map(p => METRICS[pi][p][key]);
+    });
+    chart.update();
+  });
+});
+
+// ═══════════════════════════════════════════════
+// TABS (generic)
+// ═══════════════════════════════════════════════
+document.querySelectorAll('.tab-bar').forEach(bar => {
+  bar.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      const scope = bar.closest('.card') || document;
+      scope.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === target);
+      });
+    });
+  });
+});
+</script>
+</body>
+</html>

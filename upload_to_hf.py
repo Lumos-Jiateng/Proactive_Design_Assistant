@@ -17,16 +17,19 @@ What gets zipped and uploaded:
     design_space_enumeration.zip     — Data_Creation/Design_space_Enumeration/
     design_space_augmentation.zip    — Data_Creation/Design_space_Augmentation/outputs/
     design_taxonomy.zip              — Data_Creation/design_taxonomy.json
+    results_<level>.zip (one per)    — Results/<level>_explicit/
+                                        (e.g. results_10_explicit.zip, results_30_explicit.zip, ...)
 """
 
 import argparse
 import os
 import zipfile
 from pathlib import Path
+from typing import Optional
 from huggingface_hub import HfApi
 
 
-def read_token_from_file(tokens_path: Path) -> str | None:
+def read_token_from_file(tokens_path: Path) -> Optional[str]:
     """Parse `huggingface:hf_xxx` from the tokens file."""
     if not tokens_path.exists():
         return None
@@ -121,10 +124,19 @@ def build_zips() -> list[Path]:
         zip_files(p, [taxonomy], arcname_prefix="")
         zips.append(p)
 
+    # 8. Results trajectories, one zip per explicit level
+    results_dir = BASE / "Results"
+    if results_dir.exists():
+        for level_dir in sorted(results_dir.glob("*_explicit")):
+            if level_dir.is_dir():
+                p = TMP / f"results_{level_dir.name}.zip"
+                zip_dir(p, level_dir, arcname_prefix=f"{level_dir.name}/")
+                zips.append(p)
+
     return zips
 
 
-def upload(zips: list[Path], token: str | None) -> None:
+def upload(zips: list, token: Optional[str]) -> None:
     api = HfApi(token=token)
 
     print(f"\nCreating/verifying dataset repo: {REPO_ID}")
@@ -154,7 +166,7 @@ def main() -> None:
     parser.add_argument("--no-cleanup", action="store_true", help="Keep zip files after upload")
     args = parser.parse_args()
 
-    token = (
+    token: Optional[str] = (
         args.token
         or os.getenv("HF_TOKEN")
         or read_token_from_file(BASE / "tokens")

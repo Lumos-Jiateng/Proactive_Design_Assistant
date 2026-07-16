@@ -1,0 +1,43 @@
+{
+  "brief_id": "banners_advertisements_solutions__0__4__5explicit",
+  "text": "I\u2019m designing a website hero banner for a direct-to-consumer skincare brand relaunching its e-commerce homepage for spring, and I want headline led communication to carry the frame, with clear headline hierarchy, supporting copy, and imagery kept in service of the message. Use a contrast strategy with low overall chromatic contrast, then targeted tonal contrast in the text area and CTA button so it feels calm and expensive but still reads instantly and gives a decisive click path.\n\nI want a tonal text panel fade behind the copy rather than a solid card, just a faint atmospheric fade that improves accessibility and dissolves naturally into the background so the composition stays immersive. Treat the hero products as packaging as portrait, composed with the dignity of a formal studio sitter, and place a micro trust statement below or beside the supporting copy, something very short like dermatologist tested, clean formulation, or refillable packaging if that claim is central.",
+  "asset_paths": [],
+  "explicit_intents": [
+    {
+      "dimension": "headline led communication",
+      "choice": "The hero should rely on strong headline hierarchy and supporting copy to do the persuasive work, with imagery in service of the message. This suits both the brief and the brand category, where claims and ritual cues matter as much as visual allure.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L0_intent"
+    },
+    {
+      "dimension": "contrast strategy",
+      "choice": "I would use low overall chromatic contrast with targeted tonal contrast in the text area and button. This allows the page to feel calm and expensive while still delivering strong readability and a decisive click path.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L1_theme_style"
+    },
+    {
+      "dimension": "micro trust statement",
+      "choice": "Below or beside the supporting copy, I would consider a very short trust cue such as dermatologist tested, clean formulation, or refillable packaging if those claims are central. This helps conversion by grounding the atmosphere in a factual reason to care.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L2_core_elements"
+    },
+    {
+      "dimension": "tonal text panel fade",
+      "choice": "Rather than placing copy on a solid card, I would create a faint atmospheric fade behind the text region where needed for accessibility. This should dissolve naturally into the background so the hero remains immersive rather than modular.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L3_decoration"
+    },
+    {
+      "dimension": "packaging as portrait",
+      "choice": "I like to treat hero products almost as formal portraits, with the same dignity one would give a sitter in an old studio photograph. That approach makes even simple bottles feel iconic and reinforces the idea that the collection is the brand's true protagonist.",
+      "label": "explicit",
+      "asset": false,
+      "layer": "L5_personal"
+    }
+  ],
+  "briefing_tokens": 247
+}

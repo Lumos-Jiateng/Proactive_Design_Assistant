@@ -157,8 +157,11 @@ class DesignEvaluator:
                             label = lbl
                             break
                     break
+            # Fuzzy match: VLM sometimes includes the full "[label/layer] dim" prefix
             is_asset = any(
-                ref["dimension"].lower() == dim.lower() for ref in (asset_refs or [])
+                ref["dimension"].lower() == dim.lower()
+                or ref["dimension"].lower() in dim.lower()
+                for ref in (asset_refs or [])
             )
             intent_scores.append({
                 "dimension": dim, "label": label, "score": score,
@@ -200,11 +203,15 @@ class DesignEvaluator:
             for i in intent_scores
         )
 
-        # Asset penalty: if no assets used at all, cap weighted_satisfied
-        if assets_used == "no" and asset_refs:
-            weighted_satisfied = min(weighted_satisfied, 0.4 * weighted_total)
+        # No blanket asset penalty here: each asset dimension is already
+        # scored directly against its reference image by the ASSET
+        # DIMENSIONS rubric above (5 = clearly incorporated, 0-1 = ignored),
+        # so a global cap on top would double-penalize the same signal
+        # without adding new information.
 
         def safe_mean(lst): return round(sum(lst) / len(lst), 2) if lst else None
+
+        asset_sc = [i["score"] for i in intent_scores if i.get("is_asset")]
 
         return {
             "entry_idx":   designer_data.get("entry_idx"),
@@ -230,6 +237,10 @@ class DesignEvaluator:
             "avg_explicit_score": safe_mean(exp_sc),
             "avg_latent_score":   safe_mean(lat_sc),
             "avg_creative_score": safe_mean(cre_sc),
+            # asset-specific satisfaction (multimodal preference exploitation)
+            "asset_satisfied":   sum(1 for s in asset_sc if s >= 4),
+            "n_asset_dims":      len(asset_sc),
+            "avg_asset_score":   safe_mean(asset_sc),
             # assets
             "assets_used":     assets_used,
             "n_asset_refs":    len(asset_refs) if asset_refs else 0,
@@ -252,6 +263,7 @@ class DesignEvaluator:
             "latent_satisfied": None,   "n_latent": 0,
             "creative_satisfied": None, "n_creative": 0,
             "avg_explicit_score": None, "avg_latent_score": None, "avg_creative_score": None,
+            "asset_satisfied": None, "n_asset_dims": 0, "avg_asset_score": None,
             "assets_used": "error", "n_asset_refs": 0,
             "assessment": f"EVALUATION ERROR: {error_msg}",
             "intent_scores": [], "raw_response": "",

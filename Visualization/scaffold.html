@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proactive Design Assistant — Conversation Scaffolds</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; padding: 0;
+    background: #f5f5f5; color: #212121;
+  }
+  header {
+    background: #1a237e; color: #fff;
+    padding: 20px 32px 16px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  header p  { margin: 0; font-size: 0.85rem; opacity: 0.8; }
+
+  /* Tab bar */
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    background: #283593; padding: 10px 32px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 4px rgba(0,0,0,.3);
+  }
+  .tab {
+    padding: 7px 14px; border: none; border-radius: 4px;
+    background: #3949ab; color: #c5cae9;
+    cursor: pointer; font-size: 0.82rem; font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab:hover  { background: #5c6bc0; color: #fff; }
+  .tab.active { background: #fff; color: #1a237e; }
+
+  /* Main content */
+  .content { padding: 24px 32px; max-width: 1100px; margin: 0 auto; }
+
+  /* Agent panel */
+  .agent-panel { display: none; }
+  .agent-panel.visible { display: block; }
+  .hidden { display: none !important; }
+
+  .agent-header { margin-bottom: 20px; }
+  .agent-header h2 { margin: 0 0 4px; color: #1a237e; font-size: 1.3rem; }
+  .agent-subtitle  { margin: 0; color: #616161; font-size: 0.88rem; }
+
+  /* Timeline */
+  .timeline {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  /* Turn card */
+  .turn-card {
+    border-radius: 8px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .turn-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .turn-badge {
+    display: inline-block;
+    color: #fff; font-size: 0.72rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 3px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .turn-label {
+    font-weight: 600; font-size: 0.93rem; flex: 1;
+  }
+  .turn-num {
+    font-size: 0.75rem; color: #9e9e9e; white-space: nowrap;
+  }
+
+  /* System prompt content */
+  .turn-body {
+    font-size: 0.86rem;
+  }
+  .sys-preview, .sys-full {
+    background: rgba(255,255,255,0.55); border-radius: 4px;
+    padding: 10px 12px;
+    white-space: pre-wrap; word-break: break-word;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.82rem; line-height: 1.55;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .ellipsis { color: #9e9e9e; }
+  .toggle-btn {
+    display: inline-block; margin-top: 8px; margin-left: 0;
+    padding: 3px 10px; border: 1px solid #bdbdbd;
+    border-radius: 3px; background: #fff;
+    color: #555; font-size: 0.78rem; cursor: pointer;
+  }
+  .toggle-btn:hover { background: #f0f0f0; }
+
+  /* Placeholder */
+  .placeholder {
+    border: 1.5px dashed #bdbdbd;
+    background: #fafafa;
+    border-radius: 4px;
+    padding: 10px 14px;
+    color: #616161; font-style: italic;
+    font-size: 0.86rem; line-height: 1.5;
+  }
+  .method-note {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: #455a64;
+    background: rgba(0,0,0,0.04);
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Proactive Design Assistant — Conversation Scaffolds</h1>
+  <p>Audit view: actual system prompts (collapsible) + placeholder slots for LLM outputs.
+     One K=1 cycle shown per multi-round agent.</p>
+</header>
+
+<div class="tab-bar">
+    <button class="tab active" onclick="showAgent('no_interaction')">1. No Interaction</button>
+    <button class="tab" onclick="showAgent('text_only_caption')">2. Text-Only · Caption</button>
+    <button class="tab" onclick="showAgent('text_only_clarification')">3. Text-Only · Clarification</button>
+    <button class="tab" onclick="showAgent('text_only_crystallization')">4. Text-Only · Crystallization</button>
+    <button class="tab" onclick="showAgent('image_only')">5. Image-Only</button>
+    <button class="tab" onclick="showAgent('text_and_image_caption')">6. Text + Image · Caption</button>
+    <button class="tab" onclick="showAgent('text_and_image_clarification')">7. Text + Image · Clarification</button>
+    <button class="tab" onclick="showAgent('text_and_image_crystallization')">8. Text + Image · Crystallization (Ours)</button>
+</div>
+
+<div class="content">
+
+  <div id="panel-no_interaction" class="agent-panel hidden">
+    <div class="agent-header">
+      <h2>1. No Interaction</h2>
+      <p class="agent-subtitle">engine.DesignerAgent + presentations.no_interaction — single pass, no designer feedback (K=0)</p>
+    </div>
+    <div class="timeline">
+
+    <div class="turn-card" style="background:#f3e5f5;border-left:4px solid #ce93d8">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#6a1b9a">USER</span>
+        <span class="turn-label" style="color:#6a1b9a">Initial Brief</span>
+        <span class="turn-num">#1</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer submits initial brief — image-prompt-ready text (+ optional reference asset images) ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Asset Integration System (conditional — only when reference assets are present)</span>
+        <span class="turn-num">#2</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-6924208">\
+You are given a designer&#x27;s image-generation prompt and one or more reference asset \
+images. For each reference asset, insert a precise visual description of what it \<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(6924208)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-6924208">\
+You are given a designer&#x27;s image-generation prompt and one or more reference asset \
+images. For each reference asset, insert a precise visual description of what it \
+looks like into the prompt at the most appropriate place. Do not change, reorder, or \
+add anything else. Output only the updated prompt text, no preamble.
+            <button class="toggle-btn" onclick="toggleSys(6924208)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Asset-Integrated Image Prompt</span>
+        <span class="turn-num">#3</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent weaves asset visual descriptions into the brief to produce an image prompt ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fce4ec;border-left:4px solid #f48fb1">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#880e4f">IMAGE</span>
+        <span class="turn-label" style="color:#880e4f">Final Image Rendered</span>
+        <span class="turn-num">#4</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Image rendered from the prompt — shown to designer as final output ]</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div id="panel-text_only_caption" class="agent-panel hidden">
+    <div class="agent-header">
+      <h2>2. Text-Only · Caption</h2>
+      <p class="agent-subtitle">engine.DesignerAgent + presentations.iterative_generation(show_text=True, show_image=False)</p>
+    </div>
+    <div class="timeline">
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Agent System Prompt</span>
+        <span class="turn-num">#1</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-601344">\
+You are a design-to-image translator working across revision rounds. Each round, output:
+1) One sentence acknowledging what the designer just specified or corrected.<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(601344)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-601344">\
+You are a design-to-image translator working across revision rounds. Each round, output:
+1) One sentence acknowledging what the designer just specified or corrected.
+2) A line exactly: &quot;Updated design prompt:&quot;
+   followed by an image-generation prompt that faithfully incorporates ALL \
+requirements the designer has stated across all rounds so far.
+
+Rules for the prompt:
+- Include only what the designer has actually specified or corrected.
+- For dimensions never mentioned by the designer: use minimal neutral phrasing \
+  needed for image coherence -- do not invent aesthetic choices.
+- Do not add creative embellishments beyond the designer&#x27;s stated requirements.
+            <button class="toggle-btn" onclick="toggleSys(601344)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#f3e5f5;border-left:4px solid #ce93d8">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#6a1b9a">USER</span>
+        <span class="turn-label" style="color:#6a1b9a">Initial Brief</span>
+        <span class="turn-num">#2</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer submits initial brief ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Agent Acknowledgement + Image Prompt (caption)</span>
+        <span class="turn-num">#3</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent acknowledges brief and outputs &#x27;Updated design prompt: ...&#x27; ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fce4ec;border-left:4px solid #f48fb1">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#880e4f">IMAGE</span>
+        <span class="turn-label" style="color:#880e4f">Round 1 — Image Rendered (NOT shown to designer)</span>
+        <span class="turn-num">#4</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Image rendered from the caption prompt — for evaluation only, NOT shown to designer ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8f5e9;border-left:4px solid #a5d6a7">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#2e7d32">DESIGNER</span>
+        <span class="turn-label" style="color:#2e7d32">Round 1 — Designer Feedback (text only, no image)</span>
+        <span class="turn-num">#5</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer provides revision request based on the caption text only (no image seen) ]</div><div class="method-note">Calls: respond_to_presentation(user_guide, text=image_prompt, image_path=None)  — designer reads caption text only; no rendered image is passed.</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fff3e0;border-left:4px solid #ffcc80">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#e65100">CHECKPOINT</span>
+        <span class="turn-label" style="color:#e65100">Checkpoint K=1 — Image After 1 Feedback Turn</span>
+        <span class="turn-num">#6</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent generates updated image prompt; image rendered and saved for evaluation — designer does not see it ]</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div id="panel-text_only_clarification" class="agent-panel hidden">
+    <div class="agent-header">
+      <h2>3. Text-Only · Clarification</h2>
+      <p class="agent-subtitle">engine.DesignerAgent + presentations.clarification(show_image=False) — no image shown to designer</p>
+    </div>
+    <div class="timeline">
+
+    <div class="turn-card" style="background:#f3e5f5;border-left:4px solid #ce93d8">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#6a1b9a">USER</span>
+        <span class="turn-label" style="color:#6a1b9a">Initial Brief</span>
+        <span class="turn-num">#1</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer submits initial brief ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Round 1 — Clarification System Prompt</span>
+        <span class="turn-num">#2</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-7595568">\
+You are a senior AI design assistant. A designer has given you a brief.
+Before creating the design, ask 3-4 targeted clarification questions about<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(7595568)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-7595568">\
+You are a senior AI design assistant. A designer has given you a brief.
+Before creating the design, ask 3-4 targeted clarification questions about
+specific design dimensions that are important for this type of work but NOT
+clearly specified in the brief (e.g. color palette, typography style, visual
+mood, layout structure, specific visual elements, CTA treatment).
+Number each question. Ask ONLY about dimensions relevant to this specific brief.
+            <button class="toggle-btn" onclick="toggleSys(7595568)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Clarification Questions (3–4 questions)</span>
+        <span class="turn-num">#3</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent asks 3–4 targeted questions about unspecified design dimensions ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8f5e9;border-left:4px solid #a5d6a7">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#2e7d32">DESIGNER</span>
+        <span class="turn-label" style="color:#2e7d32">Round 1 — Designer Answers (text only, no image)</span>
+        <span class="turn-num">#4</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer answers the clarification questions; no image has been shown ]</div><div class="method-note">Calls: respond_to_presentation(user_guide, text=clar_qs, image_path=None)  — designer answers text Q&amp;A only; no image shown at any point during clarification.</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Checkpoint K=1 — Generate System Prompt</span>
+        <span class="turn-num">#5</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-6566416">\
+You are a design-to-image translator. Based on the designer&#x27;s brief and all
+their answers across the clarification rounds, produce an image-generation prompt.<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(6566416)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-6566416">\
+You are a design-to-image translator. Based on the designer&#x27;s brief and all
+their answers across the clarification rounds, produce an image-generation prompt.
+
+Rules:
+- Faithfully render exactly what the designer specified and answered.
+- For dimensions never mentioned or answered: use only minimal neutral phrasing
+  needed for image coherence -- do not invent aesthetic choices.
+- Output ONLY the prompt text, no preamble.
+            <button class="toggle-btn" onclick="toggleSys(6566416)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fff3e0;border-left:4px solid #ffcc80">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#e65100">CHECKPOINT</span>
+        <span class="turn-label" style="color:#e65100">Checkpoint K=1 — Image Prompt Generated</span>
+        <span class="turn-num">#6</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent synthesises all answers into an image-generation prompt ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fce4ec;border-left:4px solid #f48fb1">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#880e4f">IMAGE</span>
+        <span class="turn-label" style="color:#880e4f">Checkpoint K=1 — Image Rendered (NOT shown to designer)</span>
+        <span class="turn-num">#7</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Image rendered from synthesised prompt — for evaluation only, NOT shown to designer ]</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div id="panel-text_only_crystallization" class="agent-panel hidden">
+    <div class="agent-header">
+      <h2>4. Text-Only · Crystallization</h2>
+      <p class="agent-subtitle">engine.DesignerAgent + presentations.crystallization(show_image=False) — no image anchor shown</p>
+    </div>
+    <div class="timeline">
+
+    <div class="turn-card" style="background:#f3e5f5;border-left:4px solid #ce93d8">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#6a1b9a">USER</span>
+        <span class="turn-label" style="color:#6a1b9a">Initial Brief</span>
+        <span class="turn-num">#1</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer submits initial brief ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Round 1 — Initial Crystallize System Prompt</span>
+        <span class="turn-num">#2</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-2318336">\
+You are a senior AI design expert. A designer has sent you a brief. Before generating \
+anything, propose a complete design hypothesis organized across five design layers. \<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(2318336)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-2318336">\
+You are a senior AI design expert. A designer has sent you a brief. Before generating \
+anything, propose a complete design hypothesis organized across five design layers. \
+Cover everything the designer stated AND make bold, specific assumptions about \
+everything they have not yet specified.
+
+Think of this as answering every design question yourself first, then showing your work \
+so the designer can correct only what is wrong. Do NOT use vague defaults \
+(&quot;I&#x27;ll keep it clean&quot;, &quot;neutral background&quot;) -- commit to a specific, opinionated \
+choice for every dimension and explain briefly why.
+
+For each layer, use this structure:
+  CONFIRMED -- dimensions you know for certain from the brief (cite exactly)
+  MY HYPOTHESIS -- dimensions not stated: your specific proposed value + one-line rationale.
+    Even for dimensions you are uncertain about, commit to one specific default -- the \
+    designer will REVISE if it is wrong. Never present A/B/C options.
+
+L0 -- INTENT &amp; COMMUNICATION
+What this design is for, who it addresses, what action or feeling it drives, \
+what the primary message hierarchy is.
+
+L1 -- THEME &amp; STYLE
+Visual mood and aesthetic register, typographic character and pairing, \
+color palette and tonal discipline, overall sensory quality.
+
+L2 -- CORE ELEMENTS
+What is physically present in the design: imagery treatment, product or hero \
+element, headline and copy, CTA, supporting elements, background field.
+
+L4 -- LAYOUT &amp; COMPOSITION
+Spatial arrangement and visual hierarchy, compositional logic, proportion and \
+weight distribution, responsive or format-specific behavior.
+
+L5 -- PERSONAL &amp; CONSTRAINTS
+Designer&#x27;s aesthetic sensibility and signature choices, things to deliberately \
+avoid, personal rules that govern the overall character of the work.
+
+Be specific and opinionated in every hypothesis. The designer should only need \
+to correct what doesn&#x27;t match -- not fill in blank spaces.
+            <button class="toggle-btn" onclick="toggleSys(2318336)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Design Hypothesis (5-layer crystallization text graph)</span>
+        <span class="turn-num">#3</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent proposes full design hypothesis across L0–L5 with CONFIRMED + MY HYPOTHESIS for each dimension — output is text only ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8f5e9;border-left:4px solid #a5d6a7">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#2e7d32">DESIGNER</span>
+        <span class="turn-label" style="color:#2e7d32">Round 1 — Designer Responds to Text Graph (no image shown)</span>
+        <span class="turn-num">#4</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer corrects the hypothesis using REVISE / ADD / ACCEPT notation — reacts to text graph only, no image anchor ]</div><div class="method-note">Calls: respond_to_presentation(user_guide, text=design_status, image_path=None)  — designer sees only the text crystallization graph; no image is passed.</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Round 1 — Generate System Prompt</span>
+        <span class="turn-num">#5</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-2394624">\
+You are a design-to-image translator. Based on the original brief, all rounds of \
+design status, and all designer corrections and direction, produce the updated \<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(2394624)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-2394624">\
+You are a design-to-image translator. Based on the original brief, all rounds of \
+design status, and all designer corrections and direction, produce the updated \
+image-generation prompt.
+
+Rules:
+- Include every requirement and correction the designer has stated across all rounds.
+- For dimensions the designer confirmed or corrected: be specific and precise.
+- For dimensions raised but left unresolved by the designer: use minimal neutral \
+  phrasing -- do not fill gaps with your own aesthetic choices.
+- Output ONLY the prompt text, no preamble.
+            <button class="toggle-btn" onclick="toggleSys(2394624)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Updated Image Prompt Generated</span>
+        <span class="turn-num">#6</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent synthesises brief + designer corrections into an image-generation prompt ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fff3e0;border-left:4px solid #ffcc80">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#e65100">CHECKPOINT</span>
+        <span class="turn-label" style="color:#e65100">Checkpoint K=1 — Image Rendered (NOT shown to designer)</span>
+        <span class="turn-num">#7</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Image rendered from the updated prompt — for evaluation only, NOT shown to designer ]</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div id="panel-image_only" class="agent-panel hidden">
+    <div class="agent-header">
+      <h2>5. Image-Only</h2>
+      <p class="agent-subtitle">engine.DesignerAgent + presentations.iterative_generation(show_text=False, show_image=True)</p>
+    </div>
+    <div class="timeline">
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Agent System Prompt</span>
+        <span class="turn-num">#1</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-605184">\
+You are a design-to-image translator working across revision rounds. Each round, output:
+1) One sentence acknowledging what the designer just specified or corrected.<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(605184)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-605184">\
+You are a design-to-image translator working across revision rounds. Each round, output:
+1) One sentence acknowledging what the designer just specified or corrected.
+2) A line exactly: &quot;Updated design prompt:&quot;
+   followed by an image-generation prompt that faithfully incorporates ALL \
+requirements the designer has stated across all rounds so far.
+
+Rules for the prompt:
+- Include only what the designer has actually specified or corrected.
+- For dimensions never mentioned by the designer: use minimal neutral phrasing \
+  needed for image coherence -- do not invent aesthetic choices.
+- Do not add creative embellishments beyond the designer&#x27;s stated requirements.
+            <button class="toggle-btn" onclick="toggleSys(605184)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#f3e5f5;border-left:4px solid #ce93d8">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#6a1b9a">USER</span>
+        <span class="turn-label" style="color:#6a1b9a">Initial Brief</span>
+        <span class="turn-num">#2</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer submits initial brief ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Agent Acknowledgement + Image Prompt</span>
+        <span class="turn-num">#3</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent acknowledges brief and outputs &#x27;Updated design prompt: ...&#x27; ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fce4ec;border-left:4px solid #f48fb1">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#880e4f">IMAGE</span>
+        <span class="turn-label" style="color:#880e4f">Round 1 — Image Rendered (SHOWN to designer — image only, no caption)</span>
+        <span class="turn-num">#4</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Image rendered — designer sees the visual output with NO caption text ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8f5e9;border-left:4px solid #a5d6a7">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#2e7d32">DESIGNER</span>
+        <span class="turn-label" style="color:#2e7d32">Round 1 — Designer Feedback (reacts to image only, no text caption seen)</span>
+        <span class="turn-num">#5</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer provides revision request based solely on the rendered image ]</div><div class="method-note">Calls: respond_to_presentation(user_guide, text=None, image_path=round_img)  — designer sees only the rendered image; caption/prompt text is never shown.</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fff3e0;border-left:4px solid #ffcc80">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#e65100">CHECKPOINT</span>
+        <span class="turn-label" style="color:#e65100">Checkpoint K=1 — Image After 1 Feedback Turn</span>
+        <span class="turn-num">#6</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent generates updated image prompt from revision; image rendered and saved for evaluation ]</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div id="panel-text_and_image_caption" class="agent-panel hidden">
+    <div class="agent-header">
+      <h2>6. Text + Image · Caption</h2>
+      <p class="agent-subtitle">engine.DesignerAgent + presentations.iterative_generation(show_text=True, show_image=True)</p>
+    </div>
+    <div class="timeline">
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Agent System Prompt</span>
+        <span class="turn-num">#1</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-2424832">\
+You are a design-to-image translator working across revision rounds. Each round, output:
+1) One sentence acknowledging what the designer just specified or corrected.<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(2424832)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-2424832">\
+You are a design-to-image translator working across revision rounds. Each round, output:
+1) One sentence acknowledging what the designer just specified or corrected.
+2) A line exactly: &quot;Updated design prompt:&quot;
+   followed by an image-generation prompt that faithfully incorporates ALL \
+requirements the designer has stated across all rounds so far.
+
+Rules for the prompt:
+- Include only what the designer has actually specified or corrected.
+- For dimensions never mentioned by the designer: use minimal neutral phrasing \
+  needed for image coherence -- do not invent aesthetic choices.
+- Do not add creative embellishments beyond the designer&#x27;s stated requirements.
+            <button class="toggle-btn" onclick="toggleSys(2424832)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#f3e5f5;border-left:4px solid #ce93d8">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#6a1b9a">USER</span>
+        <span class="turn-label" style="color:#6a1b9a">Initial Brief</span>
+        <span class="turn-num">#2</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer submits initial brief ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Agent Acknowledgement + Image Prompt (caption)</span>
+        <span class="turn-num">#3</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent acknowledges brief and outputs &#x27;Updated design prompt: ...&#x27; ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fce4ec;border-left:4px solid #f48fb1">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#880e4f">IMAGE</span>
+        <span class="turn-label" style="color:#880e4f">Round 1 — Image Rendered (SHOWN to designer alongside caption)</span>
+        <span class="turn-num">#4</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Image rendered — designer sees BOTH the caption text AND the rendered image ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8f5e9;border-left:4px solid #a5d6a7">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#2e7d32">DESIGNER</span>
+        <span class="turn-label" style="color:#2e7d32">Round 1 — Designer Feedback (reacts to caption text + rendered image)</span>
+        <span class="turn-num">#5</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer provides revision request based on both the caption and the visual output ]</div><div class="method-note">Calls: respond_to_presentation(user_guide, text=image_prompt, image_path=round_img)  — designer sees both the caption (text prompt) and the rendered image; richest signal.</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fff3e0;border-left:4px solid #ffcc80">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#e65100">CHECKPOINT</span>
+        <span class="turn-label" style="color:#e65100">Checkpoint K=1 — Image After 1 Feedback Turn</span>
+        <span class="turn-num">#6</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent generates updated image prompt from revision; image rendered and saved for evaluation ]</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div id="panel-text_and_image_clarification" class="agent-panel hidden">
+    <div class="agent-header">
+      <h2>7. Text + Image · Clarification</h2>
+      <p class="agent-subtitle">engine.DesignerAgent + presentations.clarification(show_image=True) — evolving Q&amp;A, image shown every round</p>
+    </div>
+    <div class="timeline">
+
+    <div class="turn-card" style="background:#f3e5f5;border-left:4px solid #ce93d8">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#6a1b9a">USER</span>
+        <span class="turn-label" style="color:#6a1b9a">Initial Brief</span>
+        <span class="turn-num">#1</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer submits initial brief ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Round 1 — Clarification System Prompt</span>
+        <span class="turn-num">#2</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-7596080">\
+You are a senior AI design assistant. A designer has given you a brief.
+Before creating the design, ask 3-4 targeted clarification questions about<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(7596080)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-7596080">\
+You are a senior AI design assistant. A designer has given you a brief.
+Before creating the design, ask 3-4 targeted clarification questions about
+specific design dimensions that are important for this type of work but NOT
+clearly specified in the brief (e.g. color palette, typography style, visual
+mood, layout structure, specific visual elements, CTA treatment).
+Number each question. Ask ONLY about dimensions relevant to this specific brief.
+            <button class="toggle-btn" onclick="toggleSys(7596080)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Clarification Questions (3–4 questions)</span>
+        <span class="turn-num">#3</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent asks 3–4 targeted questions about unspecified design dimensions ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Round 1 — Generate System Prompt (anchor)</span>
+        <span class="turn-num">#4</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-7578128">\
+You are a design-to-image translator. Based on the designer&#x27;s brief and all
+their answers across the clarification rounds, produce an image-generation prompt.<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(7578128)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-7578128">\
+You are a design-to-image translator. Based on the designer&#x27;s brief and all
+their answers across the clarification rounds, produce an image-generation prompt.
+
+Rules:
+- Faithfully render exactly what the designer specified and answered.
+- For dimensions never mentioned or answered: use only minimal neutral phrasing
+  needed for image coherence -- do not invent aesthetic choices.
+- Output ONLY the prompt text, no preamble.
+            <button class="toggle-btn" onclick="toggleSys(7578128)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fce4ec;border-left:4px solid #f48fb1">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#880e4f">IMAGE</span>
+        <span class="turn-label" style="color:#880e4f">Round 1 — Anchor Image Rendered (SHOWN alongside the questions)</span>
+        <span class="turn-num">#5</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Image rendered from the brief alone (no answers yet) — shown alongside Round 1&#x27;s questions ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8f5e9;border-left:4px solid #a5d6a7">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#2e7d32">DESIGNER</span>
+        <span class="turn-label" style="color:#2e7d32">Round 1 — Designer Answers Questions AND Reacts to Anchor Image</span>
+        <span class="turn-num">#6</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer writes ONE response: answers the clarification questions AND reacts to the anchor image ]</div><div class="method-note">Calls: respond_to_presentation(user_guide, text=clar_qs, image_path=anchor_img)  — single call covers both channels; user_guide instructs the designer to address both.</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Checkpoint K=1 — Generate System Prompt</span>
+        <span class="turn-num">#7</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-7578128">\
+You are a design-to-image translator. Based on the designer&#x27;s brief and all
+their answers across the clarification rounds, produce an image-generation prompt.<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(7578128)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-7578128">\
+You are a design-to-image translator. Based on the designer&#x27;s brief and all
+their answers across the clarification rounds, produce an image-generation prompt.
+
+Rules:
+- Faithfully render exactly what the designer specified and answered.
+- For dimensions never mentioned or answered: use only minimal neutral phrasing
+  needed for image coherence -- do not invent aesthetic choices.
+- Output ONLY the prompt text, no preamble.
+            <button class="toggle-btn" onclick="toggleSys(7578128)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fff3e0;border-left:4px solid #ffcc80">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#e65100">CHECKPOINT</span>
+        <span class="turn-label" style="color:#e65100">Checkpoint K=1 — Image Rendered From Round 1 Answers</span>
+        <span class="turn-num">#8</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent synthesises Round 1 answers into an image-generation prompt and renders it — this becomes both the K=1 checkpoint AND the anchor image shown in Round 2 ]</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div id="panel-text_and_image_crystallization" class="agent-panel hidden">
+    <div class="agent-header">
+      <h2>8. Text + Image · Crystallization (Ours)</h2>
+      <p class="agent-subtitle">engine.DesignerAgent + presentations.crystallization(show_image=True) — 5-layer hypothesis + anchor image each round</p>
+    </div>
+    <div class="timeline">
+
+    <div class="turn-card" style="background:#f3e5f5;border-left:4px solid #ce93d8">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#6a1b9a">USER</span>
+        <span class="turn-label" style="color:#6a1b9a">Initial Brief</span>
+        <span class="turn-num">#1</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer submits initial brief ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Round 1 — Initial Crystallize System Prompt</span>
+        <span class="turn-num">#2</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-2322432">\
+You are a senior AI design expert. A designer has sent you a brief. Before generating \
+anything, propose a complete design hypothesis organized across five design layers. \<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(2322432)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-2322432">\
+You are a senior AI design expert. A designer has sent you a brief. Before generating \
+anything, propose a complete design hypothesis organized across five design layers. \
+Cover everything the designer stated AND make bold, specific assumptions about \
+everything they have not yet specified.
+
+Think of this as answering every design question yourself first, then showing your work \
+so the designer can correct only what is wrong. Do NOT use vague defaults \
+(&quot;I&#x27;ll keep it clean&quot;, &quot;neutral background&quot;) -- commit to a specific, opinionated \
+choice for every dimension and explain briefly why.
+
+For each layer, use this structure:
+  CONFIRMED -- dimensions you know for certain from the brief (cite exactly)
+  MY HYPOTHESIS -- dimensions not stated: your specific proposed value + one-line rationale.
+    Even for dimensions you are uncertain about, commit to one specific default -- the \
+    designer will REVISE if it is wrong. Never present A/B/C options.
+
+L0 -- INTENT &amp; COMMUNICATION
+What this design is for, who it addresses, what action or feeling it drives, \
+what the primary message hierarchy is.
+
+L1 -- THEME &amp; STYLE
+Visual mood and aesthetic register, typographic character and pairing, \
+color palette and tonal discipline, overall sensory quality.
+
+L2 -- CORE ELEMENTS
+What is physically present in the design: imagery treatment, product or hero \
+element, headline and copy, CTA, supporting elements, background field.
+
+L4 -- LAYOUT &amp; COMPOSITION
+Spatial arrangement and visual hierarchy, compositional logic, proportion and \
+weight distribution, responsive or format-specific behavior.
+
+L5 -- PERSONAL &amp; CONSTRAINTS
+Designer&#x27;s aesthetic sensibility and signature choices, things to deliberately \
+avoid, personal rules that govern the overall character of the work.
+
+Be specific and opinionated in every hypothesis. The designer should only need \
+to correct what doesn&#x27;t match -- not fill in blank spaces.
+            <button class="toggle-btn" onclick="toggleSys(2322432)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Design Hypothesis (5-layer crystallization text graph)</span>
+        <span class="turn-num">#3</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent proposes full design hypothesis across L0–L5 with CONFIRMED + MY HYPOTHESIS for each dimension ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Round 1 — Default Render System Prompt</span>
+        <span class="turn-num">#4</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-2425600">\
+You are a design-to-image translator. Based on the designer&#x27;s brief and the Round 1 \
+design hypothesis (confirmed requirements + proposed defaults across all layers), \<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(2425600)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-2425600">\
+You are a design-to-image translator. Based on the designer&#x27;s brief and the Round 1 \
+design hypothesis (confirmed requirements + proposed defaults across all layers), \
+produce an image-generation prompt that renders the hypothesis exactly as stated -- \
+before the designer has made any corrections.
+
+This preliminary render gives the designer a visual anchor to react to. It should \
+faithfully represent every proposed hypothesis, not soften or neutralize them.
+
+Rules:
+- Include every confirmed requirement from the brief.
+- Apply every hypothesis from the design plan exactly as proposed.
+- Output ONLY the prompt text, no preamble.
+            <button class="toggle-btn" onclick="toggleSys(2425600)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Default Anchor Image Prompt</span>
+        <span class="turn-num">#5</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent generates an image prompt that renders the Round 1 hypothesis exactly as-is, before any corrections ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fce4ec;border-left:4px solid #f48fb1">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#880e4f">IMAGE</span>
+        <span class="turn-label" style="color:#880e4f">Round 1 — Default Anchor Image Rendered (SHOWN to designer)</span>
+        <span class="turn-num">#6</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Preliminary image rendered from the hypothesis defaults — designer sees this alongside the text graph ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8f5e9;border-left:4px solid #a5d6a7">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#2e7d32">DESIGNER</span>
+        <span class="turn-label" style="color:#2e7d32">Round 1 — Designer Responds to Text Graph + Anchor Image</span>
+        <span class="turn-num">#7</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Designer corrects the hypothesis using REVISE / ADD / ACCEPT notation — reacts to BOTH the text crystallization graph AND the anchor image ]</div><div class="method-note">Calls: respond_to_presentation(user_guide, text=design_status, image_path=anchor_img)  — designer sees the text graph AND the preliminary anchor image; dual-channel input.</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e8eaf6;border-left:4px solid #9fa8da">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#3949ab">SYSTEM</span>
+        <span class="turn-label" style="color:#3949ab">Round 1 — Generate System Prompt</span>
+        <span class="turn-num">#8</span>
+      </div>
+      <div class="turn-body">
+        <div class="sys-preview" id="preview-2395904">\
+You are a design-to-image translator. Based on the original brief, all rounds of \
+design status, and all designer corrections and direction, produce the updated \<span class="ellipsis"> …</span>
+            <button class="toggle-btn" onclick="toggleSys(2395904)">Show full prompt</button>
+        </div>
+        <div class="sys-full hidden" id="full-2395904">\
+You are a design-to-image translator. Based on the original brief, all rounds of \
+design status, and all designer corrections and direction, produce the updated \
+image-generation prompt.
+
+Rules:
+- Include every requirement and correction the designer has stated across all rounds.
+- For dimensions the designer confirmed or corrected: be specific and precise.
+- For dimensions raised but left unresolved by the designer: use minimal neutral \
+  phrasing -- do not fill gaps with your own aesthetic choices.
+- Output ONLY the prompt text, no preamble.
+            <button class="toggle-btn" onclick="toggleSys(2395904)">Collapse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#e3f2fd;border-left:4px solid #90caf9">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#1565c0">AGENT</span>
+        <span class="turn-label" style="color:#1565c0">Round 1 — Updated Image Prompt Generated</span>
+        <span class="turn-num">#9</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Agent synthesises brief + corrections into an updated image-generation prompt ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fce4ec;border-left:4px solid #f48fb1">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#880e4f">IMAGE</span>
+        <span class="turn-label" style="color:#880e4f">Round 1 — Updated Image Rendered (SHOWN to designer in Round 2+)</span>
+        <span class="turn-num">#10</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Image rendered from the updated prompt — this becomes the visual anchor for Round 2 ]</div>
+      </div>
+    </div>
+
+    <div class="turn-card" style="background:#fff3e0;border-left:4px solid #ffcc80">
+      <div class="turn-header">
+        <span class="turn-badge" style="background:#e65100">CHECKPOINT</span>
+        <span class="turn-label" style="color:#e65100">Checkpoint K=1 — Snapshot After Round 1</span>
+        <span class="turn-num">#11</span>
+      </div>
+      <div class="turn-body">
+        <div class="placeholder">[ Checkpoint saved: Round 1 image is final_image.png for K=1 evaluation ]</div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Show the first panel on load
+  document.getElementById('panel-no_interaction').classList.add('visible');
+
+  function showAgent(id) {
+    document.querySelectorAll('.agent-panel').forEach(p => {
+      p.classList.remove('visible');
+    });
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active');
+    });
+    document.getElementById('panel-' + id).classList.add('visible');
+    event.currentTarget.classList.add('active');
+  }
+
+  function toggleSys(uid) {
+    const preview = document.getElementById('preview-' + uid);
+    const full    = document.getElementById('full-' + uid);
+    if (preview.classList.contains('hidden')) {
+      preview.classList.remove('hidden');
+      full.classList.add('hidden');
+    } else {
+      preview.classList.add('hidden');
+      full.classList.remove('hidden');
+    }
+  }
+</script>
+</body>
+</html>

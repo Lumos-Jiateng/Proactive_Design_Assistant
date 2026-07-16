@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDA v3 Results — case_000 (PCT=10% / 30%)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:14px;line-height:1.6;background:#f0f2f5;color:#1a1a2e}
+.header{background:#1a1a2e;color:#e8eaf6;padding:18px 28px;position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.header h1{font-size:18px;font-weight:700;letter-spacing:.2px}
+.header p{font-size:12px;color:#9fa8da;margin-top:4px}
+.container{max-width:1100px;margin:0 auto;padding:28px 16px 80px}
+h2{font-size:15px;font-weight:700;color:#1a1a2e;text-transform:uppercase;letter-spacing:.5px;
+   margin:36px 0 12px}
+h3{font-size:13px;font-weight:600;color:#555;margin:20px 0 8px}
+.pct-section{background:#fff;border-radius:10px;padding:24px;margin-bottom:28px;
+  box-shadow:0 1px 6px rgba(0,0,0,.07)}
+.pct-badge{display:inline-block;padding:3px 14px;border-radius:12px;font-size:12px;
+  font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px}
+.pct-10{background:#e3f2fd;color:#0d47a1}
+.pct-30{background:#fce4ec;color:#880e4f}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+thead tr{background:#1a1a2e;color:#e8eaf6}
+th{padding:9px 12px;text-align:left;font-weight:600;white-space:nowrap}
+th.center,td.center{text-align:center}
+th.num,td.num{text-align:right}
+td{padding:7px 12px;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+tr:hover td{background:#f8f9ff}
+.pipe-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;
+  vertical-align:middle}
+a{color:#1565c0;text-decoration:none}
+a:hover{text-decoration:underline}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}
+.chart-card{background:#fff;border-radius:8px;padding:18px;
+  box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.chart-card h4{font-size:12px;font-weight:700;color:#555;text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:12px}
+.chart-wrap{position:relative;height:220px}
+.insight-box{background:#fffde7;border-left:4px solid #f9a825;border-radius:0 8px 8px 0;
+  padding:14px 18px;margin-top:20px;font-size:13px;line-height:1.7}
+.insight-box strong{color:#e65100}
+.insight-box ul{margin-top:8px;padding-left:18px}
+.insight-box li{margin-bottom:4px}
+.conv-links{margin-top:20px}
+.conv-links a{display:inline-block;margin:4px 6px 4px 0;padding:4px 14px;
+  background:#e8eaf6;border-radius:12px;font-size:12px;color:#283593;
+  border:1px solid #c5cae9;transition:background .15s}
+.conv-links a:hover{background:#c5cae9;text-decoration:none}
+@media(max-width:700px){.charts-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Proactive Design Assistant — v3 Results</h1>
+  <p>case_000 (designer=1, The Minimalist) &nbsp;·&nbsp; PCT=10% (5 explicit) and PCT=30% (15 explicit) &nbsp;·&nbsp;
+     4 pipelines × K1/K3/K5 checkpoints &nbsp;·&nbsp; lc/cc vocabulary fix applied</p>
+</div>
+<div class="container">
+
+<div class="insight-box">
+  <strong>Key findings (v3 architecture)</strong>
+  <ul>
+    <li><strong>lc is no longer flat at PCT=30%</strong> — ours_text now reaches <strong>85.7%</strong> latent coverage at K5
+        (was stuck at ~5.7% in v2 due to vocabulary drift). The structured relevance scan + exact dim-name injection fixed it.</li>
+    <li><strong>Dual-channel validated</strong> — ours_multi achieves <strong>cc=50%</strong> creative coverage at K5 (both PCT levels),
+        while ours_text has cc=0% at PCT=10% and only 10% at PCT=30%. Image channel is the critical driver for creative dims.</li>
+    <li><strong>PCT=30% boosts latent discovery</strong> — more explicit context in the brief seeds the crystallization graph better,
+        enabling the user's structured latent scan to find more dims per round.</li>
+    <li><strong>ours_multi beats ours_text on balance</strong> — at PCT=30%, ours_text has higher raw lc (85.7%) but zero/near-zero cc;
+        ours_multi achieves lc=42.9% + cc=50%, a more balanced intent exploration profile.</li>
+    <li><strong>clarification_multi_feedback surprises</strong> at PCT=30% K5: w_score=78.7, lc=31.4%, cc=55% — strong breadth from
+        the combined clarification + image feedback loop.</li>
+  </ul>
+</div>
+
+<!-- ===== PCT = 10% ===== -->
+<h2>PCT = 10% &nbsp;<small style="font-size:12px;font-weight:400;text-transform:none">(5 explicit / 45 latent / 20 creative dims)</small></h2>
+<div class="pct-section">
+  <span class="pct-badge pct-10">10% explicit</span>
+
+  <table>
+    <thead><tr>
+      <th>Pipeline</th><th class="center">K</th>
+      <th class="num">w_score</th><th class="num">exp%</th>
+      <th class="num">lat%</th><th class="num">cre%</th>
+      <th class="num">lc%</th><th class="num">cc%</th>
+      <th class="num">tok/disc</th>
+      <th class="center">conv</th>
+    </tr></thead>
+    <tbody>
+<tr>
+  <td><span class="pipe-dot" style="background:#90a4ae"></span>Feedback Caption</td>
+  <td class="center">K1</td>
+  <td class="num">50.6</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(68,146,120)">73%</td>
+  <td class="num" style="background:rgb(216,30,120)">15%</td>
+  <td class="num" style="background:rgb(243,8,120)">4.4%</td>
+  <td class="num" style="background:rgb(229,20,120)">10.0%</td>
+  <td class="num">74.5</td>
+  <td class="center"><a href="conversations/conv_feedback_caption_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#90a4ae"></span>Feedback Caption</td>
+  <td class="center">K3</td>
+  <td class="num">62.5</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(56,155,120)">78%</td>
+  <td class="num" style="background:rgb(153,80,120)">40%</td>
+  <td class="num" style="background:rgb(221,26,120)">13.3%</td>
+  <td class="num" style="background:rgb(178,60,120)">30.0%</td>
+  <td class="num">61.4</td>
+  <td class="center"><a href="conversations/conv_feedback_caption_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#90a4ae"></span>Feedback Caption</td>
+  <td class="center">K5</td>
+  <td class="num">71.3</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(33,173,120)">87%</td>
+  <td class="num" style="background:rgb(127,100,120)">50%</td>
+  <td class="num" style="background:rgb(198,44,120)">22.2%</td>
+  <td class="num" style="background:rgb(127,100,120)">50.0%</td>
+  <td class="num">56.9</td>
+  <td class="center"><a href="conversations/conv_feedback_caption_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#78909c"></span>Clarif. Multi Feedback</td>
+  <td class="center">K1</td>
+  <td class="num">53.1</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(56,155,120)">78%</td>
+  <td class="num" style="background:rgb(216,30,120)">15%</td>
+  <td class="num" style="background:rgb(232,17,120)">8.9%</td>
+  <td class="num" style="background:rgb(229,20,120)">10.0%</td>
+  <td class="num">80.8</td>
+  <td class="center"><a href="conversations/conv_clarification_multi_feedback_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#78909c"></span>Clarif. Multi Feedback</td>
+  <td class="center">K3</td>
+  <td class="num">67.5</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(50,160,120)">80%</td>
+  <td class="num" style="background:rgb(127,100,120)">50%</td>
+  <td class="num" style="background:rgb(209,35,120)">17.8%</td>
+  <td class="num" style="background:rgb(178,60,120)">30.0%</td>
+  <td class="num">95.6</td>
+  <td class="center"><a href="conversations/conv_clarification_multi_feedback_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#78909c"></span>Clarif. Multi Feedback</td>
+  <td class="center">K5</td>
+  <td class="num">58.8</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(39,168,120)">84%</td>
+  <td class="num" style="background:rgb(204,40,120)">20%</td>
+  <td class="num" style="background:rgb(192,48,120)">24.4%</td>
+  <td class="num" style="background:rgb(140,90,120)">45.0%</td>
+  <td class="num">93.8</td>
+  <td class="center"><a href="conversations/conv_clarification_multi_feedback_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#42a5f5"></span>Ours (Text)</td>
+  <td class="center">K1</td>
+  <td class="num">53.1</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(56,155,120)">78%</td>
+  <td class="num" style="background:rgb(216,30,120)">15%</td>
+  <td class="num" style="background:rgb(232,17,120)">8.9%</td>
+  <td class="num" style="background:rgb(255,0,120)">0.0%</td>
+  <td class="num">56.2</td>
+  <td class="center"><a href="conversations/conv_agent_ours_text_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#42a5f5"></span>Ours (Text)</td>
+  <td class="center">K3</td>
+  <td class="num">48.7</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(68,146,120)">73%</td>
+  <td class="num" style="background:rgb(229,20,120)">10%</td>
+  <td class="num" style="background:rgb(181,57,120)">28.9%</td>
+  <td class="num" style="background:rgb(255,0,120)">0.0%</td>
+  <td class="num">56.5</td>
+  <td class="center"><a href="conversations/conv_agent_ours_text_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#42a5f5"></span>Ours (Text)</td>
+  <td class="center">K5</td>
+  <td class="num">55.0</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(39,168,120)">84%</td>
+  <td class="num" style="background:rgb(229,20,120)">10%</td>
+  <td class="num" style="background:rgb(147,84,120)">42.2%</td>
+  <td class="num" style="background:rgb(255,0,120)">0.0%</td>
+  <td class="num">56.7</td>
+  <td class="center"><a href="conversations/conv_agent_ours_text_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#1565c0"></span>Ours (Multi-channel)</td>
+  <td class="center">K1</td>
+  <td class="num">59.4</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(45,164,120)">82%</td>
+  <td class="num" style="background:rgb(191,50,120)">25%</td>
+  <td class="num" style="background:rgb(237,13,120)">6.7%</td>
+  <td class="num" style="background:rgb(229,20,120)">10.0%</td>
+  <td class="num">55.4</td>
+  <td class="center"><a href="conversations/conv_agent_ours_multi_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#1565c0"></span>Ours (Multi-channel)</td>
+  <td class="center">K3</td>
+  <td class="num">69.4</td>
+  <td class="num" style="background:rgb(50,160,120)">80%</td>
+  <td class="num" style="background:rgb(22,182,120)">91%</td>
+  <td class="num" style="background:rgb(165,70,120)">35%</td>
+  <td class="num" style="background:rgb(204,40,120)">20.0%</td>
+  <td class="num" style="background:rgb(178,60,120)">30.0%</td>
+  <td class="num">60.0</td>
+  <td class="center"><a href="conversations/conv_agent_ours_multi_pct10_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#1565c0"></span>Ours (Multi-channel)</td>
+  <td class="center">K5</td>
+  <td class="num">65.0</td>
+  <td class="num" style="background:rgb(50,160,120)">80%</td>
+  <td class="num" style="background:rgb(33,173,120)">87%</td>
+  <td class="num" style="background:rgb(178,60,120)">30%</td>
+  <td class="num" style="background:rgb(170,66,120)">33.3%</td>
+  <td class="num" style="background:rgb(127,100,120)">50.0%</td>
+  <td class="num">65.0</td>
+  <td class="center"><a href="conversations/conv_agent_ours_multi_pct10_case_000.html" target="_blank">view</a></td>
+</tr></tbody>
+  </table>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h4>Latent Coverage (lc%) across rounds</h4>
+      <div class="chart-wrap"><canvas id="lc10"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h4>Creative Coverage (cc%) across rounds</h4>
+      <div class="chart-wrap"><canvas id="cc10"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h4>Weighted Score (w_score) across rounds</h4>
+      <div class="chart-wrap"><canvas id="ws10"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h4>Latent Satisfaction (lat%) across rounds</h4>
+      <div class="chart-wrap"><canvas id="lat10"></canvas></div>
+    </div>
+  </div>
+
+  <div class="conv-links">
+    <strong style="font-size:12px">Conversations: </strong>
+    <a href="conversations/conv_feedback_caption_pct10_case_000.html" target="_blank">feedback_caption</a>
+    <a href="conversations/conv_clarification_multi_feedback_pct10_case_000.html" target="_blank">clarif_multi_feedback</a>
+    <a href="conversations/conv_agent_ours_text_pct10_case_000.html" target="_blank">ours_text</a>
+    <a href="conversations/conv_agent_ours_multi_pct10_case_000.html" target="_blank">ours_multi</a>
+  </div>
+</div>
+
+<!-- ===== PCT = 30% ===== -->
+<h2>PCT = 30% &nbsp;<small style="font-size:12px;font-weight:400;text-transform:none">(15 explicit / 35 latent / 20 creative dims)</small></h2>
+<div class="pct-section">
+  <span class="pct-badge pct-30">30% explicit</span>
+
+  <table>
+    <thead><tr>
+      <th>Pipeline</th><th class="center">K</th>
+      <th class="num">w_score</th><th class="num">exp%</th>
+      <th class="num">lat%</th><th class="num">cre%</th>
+      <th class="num">lc%</th><th class="num">cc%</th>
+      <th class="num">tok/disc</th>
+      <th class="center">conv</th>
+    </tr></thead>
+    <tbody>
+<tr>
+  <td><span class="pipe-dot" style="background:#90a4ae"></span>Feedback Caption</td>
+  <td class="center">K1</td>
+  <td class="num">59.4</td>
+  <td class="num" style="background:rgb(68,146,120)">73%</td>
+  <td class="num" style="background:rgb(43,165,120)">83%</td>
+  <td class="num" style="background:rgb(191,50,120)">25%</td>
+  <td class="num" style="background:rgb(240,11,120)">5.7%</td>
+  <td class="num" style="background:rgb(229,20,120)">10.0%</td>
+  <td class="num">75.5</td>
+  <td class="center"><a href="conversations/conv_feedback_caption_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#90a4ae"></span>Feedback Caption</td>
+  <td class="center">K3</td>
+  <td class="num">66.2</td>
+  <td class="num" style="background:rgb(68,146,120)">73%</td>
+  <td class="num" style="background:rgb(36,171,120)">86%</td>
+  <td class="num" style="background:rgb(153,80,120)">40%</td>
+  <td class="num" style="background:rgb(211,34,120)">17.1%</td>
+  <td class="num" style="background:rgb(178,60,120)">30.0%</td>
+  <td class="num">66.8</td>
+  <td class="center"><a href="conversations/conv_feedback_caption_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#90a4ae"></span>Feedback Caption</td>
+  <td class="center">K5</td>
+  <td class="num">72.5</td>
+  <td class="num" style="background:rgb(68,146,120)">73%</td>
+  <td class="num" style="background:rgb(43,165,120)">83%</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(182,57,120)">28.6%</td>
+  <td class="num" style="background:rgb(127,100,120)">50.0%</td>
+  <td class="num">66.2</td>
+  <td class="center"><a href="conversations/conv_feedback_caption_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#78909c"></span>Clarif. Multi Feedback</td>
+  <td class="center">K1</td>
+  <td class="num">56.2</td>
+  <td class="num" style="background:rgb(84,133,120)">67%</td>
+  <td class="num" style="background:rgb(43,165,120)">83%</td>
+  <td class="num" style="background:rgb(204,40,120)">20%</td>
+  <td class="num" style="background:rgb(225,22,120)">11.4%</td>
+  <td class="num" style="background:rgb(229,20,120)">10.0%</td>
+  <td class="num">68.3</td>
+  <td class="center"><a href="conversations/conv_clarification_multi_feedback_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#78909c"></span>Clarif. Multi Feedback</td>
+  <td class="center">K3</td>
+  <td class="num">75.6</td>
+  <td class="num" style="background:rgb(33,173,120)">87%</td>
+  <td class="num" style="background:rgb(29,177,120)">89%</td>
+  <td class="num" style="background:rgb(114,110,120)">55%</td>
+  <td class="num" style="background:rgb(204,40,120)">20.0%</td>
+  <td class="num" style="background:rgb(165,70,120)">35.0%</td>
+  <td class="num">88.6</td>
+  <td class="center"><a href="conversations/conv_clarification_multi_feedback_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#78909c"></span>Clarif. Multi Feedback</td>
+  <td class="center">K5</td>
+  <td class="num">78.7</td>
+  <td class="num" style="background:rgb(50,160,120)">80%</td>
+  <td class="num" style="background:rgb(14,188,120)">94%</td>
+  <td class="num" style="background:rgb(102,120,120)">60%</td>
+  <td class="num" style="background:rgb(174,62,120)">31.4%</td>
+  <td class="num" style="background:rgb(114,110,120)">55.0%</td>
+  <td class="num">76.5</td>
+  <td class="center"><a href="conversations/conv_clarification_multi_feedback_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#42a5f5"></span>Ours (Text)</td>
+  <td class="center">K1</td>
+  <td class="num">61.9</td>
+  <td class="num" style="background:rgb(33,173,120)">87%</td>
+  <td class="num" style="background:rgb(21,182,120)">91%</td>
+  <td class="num" style="background:rgb(216,30,120)">15%</td>
+  <td class="num" style="background:rgb(218,28,120)">14.3%</td>
+  <td class="num" style="background:rgb(255,0,120)">0.0%</td>
+  <td class="num">55.2</td>
+  <td class="center"><a href="conversations/conv_agent_ours_text_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#42a5f5"></span>Ours (Text)</td>
+  <td class="center">K3</td>
+  <td class="num">62.5</td>
+  <td class="num" style="background:rgb(33,173,120)">87%</td>
+  <td class="num" style="background:rgb(29,177,120)">89%</td>
+  <td class="num" style="background:rgb(204,40,120)">20%</td>
+  <td class="num" style="background:rgb(109,114,120)">57.1%</td>
+  <td class="num" style="background:rgb(255,0,120)">0.0%</td>
+  <td class="num">53.8</td>
+  <td class="center"><a href="conversations/conv_agent_ours_text_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#42a5f5"></span>Ours (Text)</td>
+  <td class="center">K5</td>
+  <td class="num">63.7</td>
+  <td class="num" style="background:rgb(84,133,120)">67%</td>
+  <td class="num" style="background:rgb(43,165,120)">83%</td>
+  <td class="num" style="background:rgb(153,80,120)">40%</td>
+  <td class="num" style="background:rgb(36,171,120)">85.7%</td>
+  <td class="num" style="background:rgb(229,20,120)">10.0%</td>
+  <td class="num">50.7</td>
+  <td class="center"><a href="conversations/conv_agent_ours_text_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#1565c0"></span>Ours (Multi-channel)</td>
+  <td class="center">K1</td>
+  <td class="num">67.5</td>
+  <td class="num" style="background:rgb(33,173,120)">87%</td>
+  <td class="num" style="background:rgb(43,165,120)">83%</td>
+  <td class="num" style="background:rgb(153,80,120)">40%</td>
+  <td class="num" style="background:rgb(233,17,120)">8.6%</td>
+  <td class="num" style="background:rgb(229,20,120)">10.0%</td>
+  <td class="num">56.0</td>
+  <td class="center"><a href="conversations/conv_agent_ours_multi_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#1565c0"></span>Ours (Multi-channel)</td>
+  <td class="center">K3</td>
+  <td class="num">66.2</td>
+  <td class="num" style="background:rgb(68,146,120)">73%</td>
+  <td class="num" style="background:rgb(36,171,120)">86%</td>
+  <td class="num" style="background:rgb(153,80,120)">40%</td>
+  <td class="num" style="background:rgb(189,51,120)">25.7%</td>
+  <td class="num" style="background:rgb(178,60,120)">30.0%</td>
+  <td class="num">72.6</td>
+  <td class="center"><a href="conversations/conv_agent_ours_multi_pct30_case_000.html" target="_blank">view</a></td>
+</tr>
+<tr>
+  <td><span class="pipe-dot" style="background:#1565c0"></span>Ours (Multi-channel)</td>
+  <td class="center">K5</td>
+  <td class="num">73.1</td>
+  <td class="num" style="background:rgb(68,146,120)">73%</td>
+  <td class="num" style="background:rgb(29,177,120)">89%</td>
+  <td class="num" style="background:rgb(114,110,120)">55%</td>
+  <td class="num" style="background:rgb(145,85,120)">42.9%</td>
+  <td class="num" style="background:rgb(127,100,120)">50.0%</td>
+  <td class="num">69.0</td>
+  <td class="center"><a href="conversations/conv_agent_ours_multi_pct30_case_000.html" target="_blank">view</a></td>
+</tr></tbody>
+  </table>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h4>Latent Coverage (lc%) across rounds</h4>
+      <div class="chart-wrap"><canvas id="lc30"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h4>Creative Coverage (cc%) across rounds</h4>
+      <div class="chart-wrap"><canvas id="cc30"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h4>Weighted Score (w_score) across rounds</h4>
+      <div class="chart-wrap"><canvas id="ws30"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h4>Latent Satisfaction (lat%) across rounds</h4>
+      <div class="chart-wrap"><canvas id="lat30"></canvas></div>
+    </div>
+  </div>
+
+  <div class="conv-links">
+    <strong style="font-size:12px">Conversations: </strong>
+    <a href="conversations/conv_feedback_caption_pct30_case_000.html" target="_blank">feedback_caption</a>
+    <a href="conversations/conv_clarification_multi_feedback_pct30_case_000.html" target="_blank">clarif_multi_feedback</a>
+    <a href="conversations/conv_agent_ours_text_pct30_case_000.html" target="_blank">ours_text</a>
+    <a href="conversations/conv_agent_ours_multi_pct30_case_000.html" target="_blank">ours_multi</a>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+function makeChart(id, seriesJson, yLabel, yMax) {
+  var ctx = document.getElementById(id).getContext('2d');
+  var series = seriesJson;
+  var datasets = series.map(function(s) {
+    return {
+      label: s.label,
+      data: s.data,
+      borderColor: s.color,
+      backgroundColor: s.color + '22',
+      borderWidth: 2.5,
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      tension: 0.3,
+      fill: false,
+    };
+  });
+  return new Chart(ctx, {
+    type: 'line',
+    data: { labels: ['K1', 'K3', 'K5'], datasets: datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12, padding: 8 } },
+        tooltip: { mode: 'index', intersect: false },
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          min: 0,
+          max: yMax || 100,
+          title: { display: true, text: yLabel, font: { size: 11 } },
+          grid: { color: '#f0f0f0' },
+        }
+      }
+    }
+  });
+}
+
+makeChart('lc10',  [{"label": "Feedback Caption", "color": "#90a4ae", "data": [4.4, 13.3, 22.2]}, {"label": "Clarif. Multi Feedback", "color": "#78909c", "data": [8.9, 17.8, 24.4]}, {"label": "Ours (Text)", "color": "#42a5f5", "data": [8.9, 28.9, 42.2]}, {"label": "Ours (Multi-channel)", "color": "#1565c0", "data": [6.7, 20.0, 33.3]}],  'lc%',     100);
+makeChart('cc10',  [{"label": "Feedback Caption", "color": "#90a4ae", "data": [10.0, 30.0, 50.0]}, {"label": "Clarif. Multi Feedback", "color": "#78909c", "data": [10.0, 30.0, 45.0]}, {"label": "Ours (Text)", "color": "#42a5f5", "data": [0.0, 0.0, 0.0]}, {"label": "Ours (Multi-channel)", "color": "#1565c0", "data": [10.0, 30.0, 50.0]}],  'cc%',     100);
+makeChart('ws10',  [{"label": "Feedback Caption", "color": "#90a4ae", "data": [50.6, 62.5, 71.3]}, {"label": "Clarif. Multi Feedback", "color": "#78909c", "data": [53.1, 67.5, 58.8]}, {"label": "Ours (Text)", "color": "#42a5f5", "data": [53.1, 48.7, 55.0]}, {"label": "Ours (Multi-channel)", "color": "#1565c0", "data": [59.4, 69.4, 65.0]}],  'w_score', 100);
+makeChart('lat10', [{"label": "Feedback Caption", "color": "#90a4ae", "data": [73.3, 77.8, 86.7]}, {"label": "Clarif. Multi Feedback", "color": "#78909c", "data": [77.8, 80.0, 84.4]}, {"label": "Ours (Text)", "color": "#42a5f5", "data": [77.8, 73.3, 84.4]}, {"label": "Ours (Multi-channel)", "color": "#1565c0", "data": [82.2, 91.1, 86.7]}], 'lat%',    100);
+
+makeChart('lc30',  [{"label": "Feedback Caption", "color": "#90a4ae", "data": [5.7, 17.1, 28.6]}, {"label": "Clarif. Multi Feedback", "color": "#78909c", "data": [11.4, 20.0, 31.4]}, {"label": "Ours (Text)", "color": "#42a5f5", "data": [14.3, 57.1, 85.7]}, {"label": "Ours (Multi-channel)", "color": "#1565c0", "data": [8.6, 25.7, 42.9]}],  'lc%',     100);
+makeChart('cc30',  [{"label": "Feedback Caption", "color": "#90a4ae", "data": [10.0, 30.0, 50.0]}, {"label": "Clarif. Multi Feedback", "color": "#78909c", "data": [10.0, 35.0, 55.0]}, {"label": "Ours (Text)", "color": "#42a5f5", "data": [0.0, 0.0, 10.0]}, {"label": "Ours (Multi-channel)", "color": "#1565c0", "data": [10.0, 30.0, 50.0]}],  'cc%',     100);
+makeChart('ws30',  [{"label": "Feedback Caption", "color": "#90a4ae", "data": [59.4, 66.2, 72.5]}, {"label": "Clarif. Multi Feedback", "color": "#78909c", "data": [56.2, 75.6, 78.7]}, {"label": "Ours (Text)", "color": "#42a5f5", "data": [61.9, 62.5, 63.7]}, {"label": "Ours (Multi-channel)", "color": "#1565c0", "data": [67.5, 66.2, 73.1]}],  'w_score', 100);
+makeChart('lat30', [{"label": "Feedback Caption", "color": "#90a4ae", "data": [82.9, 85.7, 82.9]}, {"label": "Clarif. Multi Feedback", "color": "#78909c", "data": [82.9, 88.6, 94.3]}, {"label": "Ours (Text)", "color": "#42a5f5", "data": [91.4, 88.6, 82.9]}, {"label": "Ours (Multi-channel)", "color": "#1565c0", "data": [82.9, 85.7, 88.6]}], 'lat%',    100);
+</script>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Results v2 — Proactive Design Assistant</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    background: #f5f6f8;
+    color: #1a1a2e;
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+
+  .annotation {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+    border-bottom: 2px solid #cbd5e1;
+  }
+
+  .tab-btn {
+    padding: 8px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    background: #e8edf3;
+    border: 1px solid #cbd5e1;
+    border-bottom: none;
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+    margin-right: 4px;
+    transition: background 0.15s, color 0.15s;
+    outline: none;
+  }
+
+  .tab-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+    border-bottom: 2px solid #ffffff;
+    margin-bottom: -2px;
+    z-index: 1;
+    position: relative;
+  }
+
+  .tab-btn:not(.active):hover {
+    background: #dde4ef;
+    color: #334155;
+  }
+
+  /* Tab panels */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Table container */
+  .table-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    overflow-x: auto;
+    padding: 20px 20px 16px;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12.5px;
+  }
+
+  thead th {
+    background: #f1f5f9;
+    padding: 8px 10px;
+    text-align: center;
+    font-weight: 700;
+    color: #334155;
+    border-bottom: 2px solid #cbd5e1;
+    border-right: 1px solid #e2e8f0;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+  }
+
+  thead th:first-child,
+  thead th:nth-child(2) {
+    text-align: left;
+  }
+
+  thead th:hover { background: #e2e8f0; }
+
+  thead th .sort-icon {
+    display: inline-block;
+    margin-left: 4px;
+    opacity: 0.4;
+    font-size: 10px;
+  }
+
+  thead th.sorted-asc .sort-icon::after { content: "▲"; opacity: 1; }
+  thead th.sorted-desc .sort-icon::after { content: "▼"; opacity: 1; }
+  thead th:not(.sorted-asc):not(.sorted-desc) .sort-icon::after { content: "⇅"; }
+
+  tbody tr td {
+    padding: 7px 10px;
+    text-align: center;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  tbody tr td:first-child,
+  tbody tr td:nth-child(2) {
+    text-align: left;
+  }
+
+  /* Pipeline grouping: alternating family backgrounds */
+  .family-0 { background-color: #fafcff; }
+  .family-1 { background-color: #f7f9fd; }
+  .family-2 { background-color: #f4f8fc; }
+  .family-3 { background-color: #f1f6fb; }
+
+  /* Divider between families */
+  .family-start td {
+    border-top: 2px solid #c7d2e0;
+  }
+
+  /* Best value highlight */
+  .best {
+    font-weight: 700;
+  }
+
+  /* Pipeline label styles */
+  .pipeline-label {
+    font-weight: 600;
+    font-size: 12px;
+    color: #1e3a5f;
+    white-space: nowrap;
+  }
+
+  .pipeline-label.caption { color: #6b46c1; }
+  .pipeline-label.clarif  { color: #0369a1; }
+  .pipeline-label.ours-t  { color: #0f766e; }
+  .pipeline-label.ours-m  { color: #b45309; }
+
+  .k-badge {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Score column normal */
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Color for lc / cc */
+  .lc-cell, .cc-cell {
+    font-weight: 600;
+    border-radius: 3px;
+  }
+
+  /* Key comparisons box */
+  .key-box {
+    margin-top: 20px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 12px;
+    color: #334155;
+  }
+
+  .key-box h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .key-box table {
+    font-size: 12px;
+    border-collapse: collapse;
+    width: auto;
+  }
+
+  .key-box table th {
+    font-weight: 700;
+    padding: 4px 12px 4px 0;
+    color: #475569;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .key-box table td {
+    padding: 4px 12px 4px 0;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .win  { color: #15803d; font-weight: 700; }
+  .lose { color: #b91c1c; }
+  .tie  { color: #92400e; }
+
+  /* Legend */
+  .legend {
+    margin-top: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 11.5px;
+    color: #475569;
+  }
+
+  .legend h3 {
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 4px 20px;
+  }
+
+  .legend-item {
+    display: flex;
+    gap: 6px;
+  }
+
+  .legend-key {
+    font-weight: 700;
+    color: #1e3a5f;
+    min-width: 80px;
+  }
+
+  /* Color scale legend */
+  .colorscale-legend {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .colorscale-bar {
+    display: flex;
+    width: 160px;
+    height: 12px;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+
+  .pipeline-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  .pill-caption { background: #ede9fe; color: #6b46c1; }
+  .pill-clarif  { background: #e0f2fe; color: #0369a1; }
+  .pill-ours-t  { background: #ccfbf1; color: #0f766e; }
+  .pill-ours-m  { background: #fef3c7; color: #b45309; }
+
+  .separator-note {
+    font-size: 10.5px;
+    color: #94a3b8;
+    text-align: center;
+    padding: 4px 0;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<h1>Proactive Design Assistant — Pipeline Comparison Results</h1>
+<p class="annotation">v2 prompt fixes &nbsp;|&nbsp; case_000 (The Minimalist) &nbsp;|&nbsp; n=1 run &nbsp;|&nbsp; 4 pipelines &times; 3 rounds (K=1,3,5) &times; 2 PCT levels</p>
+
+<!-- Tabs -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('pct10', this)">PCT = 10%</button>
+  <button class="tab-btn" onclick="switchTab('pct30', this)">PCT = 30%</button>
+</div>
+
+<!-- PCT=10% Panel -->
+<div id="tab-pct10" class="tab-panel active">
+  <div class="table-wrap">
+    <table id="tbl-pct10">
+      <thead>
+        <tr>
+          <th onclick="sortTable('tbl-pct10',0)" data-col="0">Pipeline<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',1)" data-col="1">K<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',2)" data-col="2" title="Weighted overall satisfaction (creative dims 1.5x, asset penalty applied)">W-Score<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',3)" data-col="3" title="VLM satisfaction on explicit (brief-stated) dims">Exp Sat%<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',4)" data-col="4" title="VLM satisfaction on latent dims">Lat Sat%<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',5)" data-col="5" title="VLM satisfaction on creative dims">Cre Sat%<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',6)" data-col="6" title="PRIMARY: % of latent dims surfaced through interaction (exploration breadth)">lc (%)<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',7)" data-col="7" title="% of creative dims surfaced by the designer">cc (%)<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',8)" data-col="8" title="Tokens generated per discovered latent/creative dim (lower = more efficient)">Tok/Disc<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct10',9)" data-col="9" title="Total tokens generated by user during the session">Gen Tokens<span class="sort-icon"></span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody-pct10"></tbody>
+    </table>
+  </div>
+
+  <div class="key-box">
+    <h3>Key Comparisons — PCT = 10% &nbsp; (n_explicit=5, n_latent=45, n_creative=20, n_total=70)</h3>
+    <table>
+      <tr>
+        <th>K</th>
+        <th>lc: Ours(multi) vs Ours(text)</th>
+        <th>cc: Ours(multi) vs Ours(text)</th>
+        <th>W-Score: Ours(multi) vs Ours(text)</th>
+        <th>Efficiency (Tok/Disc)</th>
+      </tr>
+      <tr>
+        <td>K=1</td>
+        <td><span class="lose">6.7 vs 8.9 — text wins lc</span></td>
+        <td><span class="win">10.0 vs 5.0 — multi wins cc</span></td>
+        <td><span class="win">65.6 vs 53.1 — multi wins W</span></td>
+        <td><span class="win">multi: 51.4 vs text: 71.0 — multi 28% cheaper/dim</span></td>
+      </tr>
+      <tr>
+        <td>K=3</td>
+        <td><span class="lose">8.9 vs 22.2 — text wins lc</span></td>
+        <td><span class="win">40.0 vs 20.0 — multi wins cc</span></td>
+        <td><span class="win">81.2 vs 61.3 — multi wins W (+19.9)</span></td>
+        <td><span class="win">multi: 73.1 vs text: 75.3 — multi slightly cheaper</span></td>
+      </tr>
+      <tr>
+        <td>K=5</td>
+        <td><span class="lose">8.9 vs 40.0 — text wins lc decisively</span></td>
+        <td><span class="win">60.0 vs 35.0 — multi wins cc</span></td>
+        <td><span class="win">75.6 vs 59.4 — multi wins W (+16.2)</span></td>
+        <td><span class="lose">multi: 99.8 vs text: 83.9 — text more efficient at K=5</span></td>
+      </tr>
+      <tr>
+        <td colspan="5" class="separator-note">Ours(multi) K=3 achieves highest W-Score of all 12 rows (81.2). Trade-off: text has strong latent coverage growth (lc 40% at K=5) while multi dominates W-Score and cc. Multi efficiency advantage is strongest at K=1.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- PCT=30% Panel -->
+<div id="tab-pct30" class="tab-panel">
+  <div class="table-wrap">
+    <table id="tbl-pct30">
+      <thead>
+        <tr>
+          <th onclick="sortTable('tbl-pct30',0)" data-col="0">Pipeline<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',1)" data-col="1">K<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',2)" data-col="2" title="Weighted overall satisfaction (creative dims 1.5x, asset penalty applied)">W-Score<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',3)" data-col="3" title="VLM satisfaction on explicit (brief-stated) dims">Exp Sat%<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',4)" data-col="4" title="VLM satisfaction on latent dims">Lat Sat%<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',5)" data-col="5" title="VLM satisfaction on creative dims">Cre Sat%<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',6)" data-col="6" title="PRIMARY: % of latent dims surfaced through interaction (exploration breadth)">lc (%)<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',7)" data-col="7" title="% of creative dims surfaced by the designer">cc (%)<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',8)" data-col="8" title="Tokens generated per discovered latent/creative dim (lower = more efficient)">Tok/Disc<span class="sort-icon"></span></th>
+          <th onclick="sortTable('tbl-pct30',9)" data-col="9" title="Total tokens generated by user during the session">Gen Tokens<span class="sort-icon"></span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody-pct30"></tbody>
+    </table>
+  </div>
+
+  <div class="key-box">
+    <h3>Key Comparisons — PCT = 30% &nbsp; (n_explicit=15, n_latent=35, n_creative=20, n_total=70)</h3>
+    <table>
+      <tr>
+        <th>K</th>
+        <th>lc: Ours(multi) vs Ours(text)</th>
+        <th>cc: Ours(multi) vs Ours(text)</th>
+        <th>W-Score: Ours(multi) vs Ours(text)</th>
+        <th>Efficiency (Tok/Disc)</th>
+      </tr>
+      <tr>
+        <td>K=1</td>
+        <td><span class="lose">2.9 vs 5.7 — text wins lc</span></td>
+        <td><span class="win">15.0 vs 5.0 — multi wins cc</span></td>
+        <td><span class="win">68.8 vs 57.5 — multi wins W (+11.3)</span></td>
+        <td><span class="win">multi: 54.2 vs text: 70.7 — multi 23% cheaper/dim</span></td>
+      </tr>
+      <tr>
+        <td>K=3</td>
+        <td><span class="win">11.4 vs 5.7 — multi wins lc</span></td>
+        <td><span class="win">35.0 vs 15.0 — multi wins cc</span></td>
+        <td><span class="lose">62.5 vs 65.6 — text wins W by small margin (3.1)</span></td>
+        <td><span class="win">multi: 86.4 vs text: 199.2 — multi 2.3&times; cheaper/dim</span></td>
+      </tr>
+      <tr>
+        <td>K=5</td>
+        <td><span class="win">17.1 vs 5.7 — multi wins lc</span></td>
+        <td><span class="win">60.0 vs 15.0 — multi wins cc decisively</span></td>
+        <td><span class="win">69.4 vs 63.7 — multi wins W (+5.7)</span></td>
+        <td><span class="win">multi: 92.5 vs text: 388.8 — multi 4.2&times; cheaper/dim</span></td>
+      </tr>
+      <tr>
+        <td colspan="5" class="separator-note">At PCT=30%, Ours(multi) dominates lc at K=3/5 and efficiency advantage is massive (4.2&times; cheaper at K=5). Ours(text) token cost explodes: 388.8 tok/dim at K=5 vs 92.5 for multi.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <h3>Column Abbreviations &amp; Metric Definitions</h3>
+  <div class="legend-grid">
+    <div class="legend-item"><span class="legend-key">W-Score</span><span>Weighted overall satisfaction (creative dims count 1.5&times;; asset penalty applied)</span></div>
+    <div class="legend-item"><span class="legend-key">Exp Sat%</span><span>VLM satisfaction score on explicit (brief-stated) dimensions</span></div>
+    <div class="legend-item"><span class="legend-key">Lat Sat%</span><span>VLM satisfaction score on latent (unstated user preference) dimensions</span></div>
+    <div class="legend-item"><span class="legend-key">Cre Sat%</span><span>VLM satisfaction score on creative dimensions</span></div>
+    <div class="legend-item"><span class="legend-key">lc</span><span><strong>Latent Coverage (PRIMARY)</strong> — % of latent dims surfaced by the designer</span></div>
+    <div class="legend-item"><span class="legend-key">cc</span><span>Creative Coverage — % of creative dims surfaced by the designer</span></div>
+    <div class="legend-item"><span class="legend-key">Tok/Disc</span><span>Tokens per discovered latent/creative dim (lower = more efficient)</span></div>
+    <div class="legend-item"><span class="legend-key">Gen Tokens</span><span>Total tokens generated by user during the session</span></div>
+    <div class="legend-item"><span class="legend-key">K</span><span>Number of feedback / interaction rounds</span></div>
+  </div>
+  <div class="colorscale-legend">
+    <span style="font-weight:600;">lc / cc color scale:</span>
+    <div class="colorscale-bar" id="colorbar"></div>
+    <span>low</span>
+    <span style="margin: 0 2px;">&rarr;</span>
+    <span>high</span>
+    <span style="margin-left: 12px; color: #94a3b8;">(gradient normalized across all data)</span>
+  </div>
+  <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+    <strong style="font-size:11px;">Pipelines:</strong>
+    <span class="pipeline-pill pill-caption">Caption+Image</span>
+    <span class="pipeline-pill pill-clarif">Clarif+Feedback</span>
+    <span class="pipeline-pill pill-ours-t">Ours (text)</span>
+    <span class="pipeline-pill pill-ours-m">Ours (multi)</span>
+    <span style="font-size:11px; color:#94a3b8; margin-left:8px;">Bold + blue bg = best value in column &nbsp;|&nbsp; lc/cc cells colored by value intensity &nbsp;|&nbsp; Click column headers to sort</span>
+  </div>
+</div>
+
+<script>
+// ---- Data ----
+const DATA = {
+  pct10: [
+    { pipeline: 'feedback_caption',             k: 1, w: 52.5, exp: 60.0, lat: 80.0, cre: 10.0, lc: 4.4,  cc: 10.0, tpd: 70.8,  gen: 283  },
+    { pipeline: 'feedback_caption',             k: 3, w: 60.0, exp: 60.0, lat: 80.0, cre: 30.0, lc: 6.7,  cc: 20.0, tpd: 105.9, gen: 741  },
+    { pipeline: 'feedback_caption',             k: 5, w: 76.9, exp: 60.0, lat: 86.7, cre: 65.0, lc: 8.9,  cc: 25.0, tpd: 129.8, gen: 1168 },
+    { pipeline: 'clarification_multi_feedback', k: 1, w: 57.5, exp: 60.0, lat: 82.2, cre: 20.0, lc: 6.7,  cc: 10.0, tpd: 110.8, gen: 554  },
+    { pipeline: 'clarification_multi_feedback', k: 3, w: 65.0, exp: 60.0, lat: 88.9, cre: 30.0, lc: 15.6, cc: 15.0, tpd: 119.6, gen: 1196 },
+    { pipeline: 'clarification_multi_feedback', k: 5, w: 73.1, exp: 60.0, lat: 86.7, cre: 55.0, lc: 15.6, cc: 25.0, tpd: 132.2, gen: 1586 },
+    { pipeline: 'agent_ours_text',              k: 1, w: 53.1, exp: 60.0, lat: 77.8, cre: 15.0, lc: 8.9,  cc: 5.0,  tpd: 71.0,  gen: 355  },
+    { pipeline: 'agent_ours_text',              k: 3, w: 61.3, exp: 60.0, lat: 82.2, cre: 30.0, lc: 22.2, cc: 20.0, tpd: 75.3,  gen: 1054 },
+    { pipeline: 'agent_ours_text',              k: 5, w: 59.4, exp: 60.0, lat: 82.2, cre: 25.0, lc: 40.0, cc: 35.0, tpd: 83.9,  gen: 2097 },
+    { pipeline: 'agent_ours_multi',             k: 1, w: 65.6, exp: 60.0, lat: 86.7, cre: 35.0, lc: 6.7,  cc: 10.0, tpd: 51.4,  gen: 257  },
+    { pipeline: 'agent_ours_multi',             k: 3, w: 81.2, exp: 80.0, lat: 88.9, cre: 70.0, lc: 8.9,  cc: 40.0, tpd: 73.1,  gen: 877  },
+    { pipeline: 'agent_ours_multi',             k: 5, w: 75.6, exp: 80.0, lat: 88.9, cre: 55.0, lc: 8.9,  cc: 60.0, tpd: 99.8,  gen: 1596 },
+  ],
+  pct30: [
+    { pipeline: 'feedback_caption',             k: 1, w: 60.6, exp: 73.3, lat: 85.7, cre: 25.0, lc: 5.7,  cc: 10.0, tpd: 64.5,  gen: 258  },
+    { pipeline: 'feedback_caption',             k: 3, w: 61.3, exp: 73.3, lat: 82.9, cre: 30.0, lc: 8.6,  cc: 30.0, tpd: 83.6,  gen: 752  },
+    { pipeline: 'feedback_caption',             k: 5, w: 68.1, exp: 80.0, lat: 91.4, cre: 35.0, lc: 8.6,  cc: 30.0, tpd: 120.7, gen: 1086 },
+    { pipeline: 'clarification_multi_feedback', k: 1, w: 60.6, exp: 73.3, lat: 85.7, cre: 25.0, lc: 8.6,  cc: 15.0, tpd: 91.0,  gen: 546  },
+    { pipeline: 'clarification_multi_feedback', k: 3, w: 71.9, exp: 66.7, lat: 88.6, cre: 55.0, lc: 11.4, cc: 30.0, tpd: 122.7, gen: 1227 },
+    { pipeline: 'clarification_multi_feedback', k: 5, w: 65.6, exp: 80.0, lat: 85.7, cre: 35.0, lc: 14.3, cc: 35.0, tpd: 136.4, gen: 1637 },
+    { pipeline: 'agent_ours_text',              k: 1, w: 57.5, exp: 73.3, lat: 82.9, cre: 20.0, lc: 5.7,  cc: 5.0,  tpd: 70.7,  gen: 212  },
+    { pipeline: 'agent_ours_text',              k: 3, w: 65.6, exp: 73.3, lat: 88.6, cre: 35.0, lc: 5.7,  cc: 15.0, tpd: 199.2, gen: 996  },
+    { pipeline: 'agent_ours_text',              k: 5, w: 63.7, exp: 80.0, lat: 85.7, cre: 30.0, lc: 5.7,  cc: 15.0, tpd: 388.8, gen: 1944 },
+    { pipeline: 'agent_ours_multi',             k: 1, w: 68.8, exp: 73.3, lat: 82.9, cre: 50.0, lc: 2.9,  cc: 15.0, tpd: 54.2,  gen: 217  },
+    { pipeline: 'agent_ours_multi',             k: 3, w: 62.5, exp: 86.7, lat: 88.6, cre: 20.0, lc: 11.4, cc: 35.0, tpd: 86.4,  gen: 950  },
+    { pipeline: 'agent_ours_multi',             k: 5, w: 69.4, exp: 66.7, lat: 74.3, cre: 65.0, lc: 17.1, cc: 60.0, tpd: 92.5,  gen: 1665 },
+  ]
+};
+
+const PIPELINE_FAMILIES = [
+  'feedback_caption',
+  'clarification_multi_feedback',
+  'agent_ours_text',
+  'agent_ours_multi'
+];
+
+const PIPELINE_LABELS = {
+  'feedback_caption':             'Caption+Image',
+  'clarification_multi_feedback': 'Clarif+Feedback',
+  'agent_ours_text':              'Ours (text)',
+  'agent_ours_multi':             'Ours (multi)'
+};
+
+const PIPELINE_CLASS = {
+  'feedback_caption':             'caption',
+  'clarification_multi_feedback': 'clarif',
+  'agent_ours_text':              'ours-t',
+  'agent_ours_multi':             'ours-m'
+};
+
+// ---- Color scale ----
+function lcccColor(val, min, max) {
+  const t = Math.max(0, Math.min(1, (val - min) / (max - min)));
+  const h = Math.round(t * 120);
+  const s = Math.round(65 + t * 10);
+  const l = Math.round(92 - t * 14);
+  return `hsl(${h}, ${s}%, ${l}%)`;
+}
+
+function lcccTextColor(val, min, max) {
+  const t = (val - min) / (max - min);
+  if (t < 0.35) return '#7f1d1d';
+  if (t > 0.6)  return '#14532d';
+  return '#3b2f04';
+}
+
+// Compute global min/max for lc and cc across both PCTs
+function globalMinMax(field) {
+  let vals = [];
+  for (const rows of Object.values(DATA)) {
+    for (const r of rows) vals.push(r[field]);
+  }
+  return [Math.min(...vals), Math.max(...vals)];
+}
+
+const [lcMin, lcMax] = globalMinMax('lc');
+const [ccMin, ccMax] = globalMinMax('cc');
+
+// ---- Build color bar ----
+(function buildColorbar() {
+  const bar = document.getElementById('colorbar');
+  const steps = 20;
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    const div = document.createElement('div');
+    div.style.flex = '1';
+    div.style.background = lcccColor(t * 100, 0, 100);
+    bar.appendChild(div);
+  }
+})();
+
+// ---- Find best values per column ----
+function findBests(rows) {
+  const higher = ['w','exp','lat','cre','lc','cc'];
+  const lower  = ['tpd','gen'];
+  const bests  = {};
+  for (const f of higher) bests[f] = Math.max(...rows.map(r => r[f]));
+  for (const f of lower)  bests[f] = Math.min(...rows.map(r => r[f]));
+  return bests;
+}
+
+// ---- Render table ----
+function renderTable(pctKey) {
+  const rows   = DATA[pctKey];
+  const bests  = findBests(rows);
+  const tbody  = document.getElementById('tbody-' + pctKey);
+  tbody.innerHTML = '';
+
+  let lastFamily = null;
+  let familyIdx  = -1;
+
+  rows.forEach((row, idx) => {
+    if (row.pipeline !== lastFamily) {
+      lastFamily = row.pipeline;
+      familyIdx++;
+    }
+
+    const tr = document.createElement('tr');
+    tr.className = 'family-' + (familyIdx % 4);
+
+    const isFirstInFamily = (idx === 0 || rows[idx - 1].pipeline !== row.pipeline);
+    if (isFirstInFamily && idx > 0) tr.classList.add('family-start');
+
+    // Data attributes for sorting
+    tr.dataset.pipeline = PIPELINE_LABELS[row.pipeline];
+    tr.dataset.k   = row.k;
+    tr.dataset.w   = row.w;
+    tr.dataset.exp = row.exp;
+    tr.dataset.lat = row.lat;
+    tr.dataset.cre = row.cre;
+    tr.dataset.lc  = row.lc;
+    tr.dataset.cc  = row.cc;
+    tr.dataset.tpd = row.tpd;
+    tr.dataset.gen = row.gen;
+
+    // Pipeline cell
+    const tdPipe = document.createElement('td');
+    tdPipe.innerHTML = `<span class="pipeline-label ${PIPELINE_CLASS[row.pipeline]}">${PIPELINE_LABELS[row.pipeline]}</span>`;
+    tr.appendChild(tdPipe);
+
+    // K cell
+    const tdK = document.createElement('td');
+    tdK.innerHTML = `<span class="k-badge">K=${row.k}</span>`;
+    tr.appendChild(tdK);
+
+    // Numeric cells: w, exp, lat, cre
+    for (const f of ['w', 'exp', 'lat', 'cre']) {
+      const td = document.createElement('td');
+      td.className = 'num';
+      td.textContent = row[f].toFixed(1);
+      if (row[f] === bests[f]) {
+        td.classList.add('best');
+        td.style.background = '#dbeafe';
+      }
+      tr.appendChild(td);
+    }
+
+    // lc cell (color-coded)
+    const tdLc = document.createElement('td');
+    tdLc.className = 'num lc-cell';
+    tdLc.textContent = row.lc.toFixed(1);
+    tdLc.style.background = lcccColor(row.lc, lcMin, lcMax);
+    tdLc.style.color      = lcccTextColor(row.lc, lcMin, lcMax);
+    if (row.lc === bests.lc) {
+      tdLc.classList.add('best');
+      tdLc.style.outline = '2px solid #15803d';
+      tdLc.style.outlineOffset = '-2px';
+    }
+    tr.appendChild(tdLc);
+
+    // cc cell (color-coded)
+    const tdCc = document.createElement('td');
+    tdCc.className = 'num cc-cell';
+    tdCc.textContent = row.cc.toFixed(1);
+    tdCc.style.background = lcccColor(row.cc, ccMin, ccMax);
+    tdCc.style.color      = lcccTextColor(row.cc, ccMin, ccMax);
+    if (row.cc === bests.cc) {
+      tdCc.classList.add('best');
+      tdCc.style.outline = '2px solid #15803d';
+      tdCc.style.outlineOffset = '-2px';
+    }
+    tr.appendChild(tdCc);
+
+    // tpd (lower is better)
+    const tdTpd = document.createElement('td');
+    tdTpd.className = 'num';
+    tdTpd.textContent = row.tpd.toFixed(1);
+    if (row.tpd === bests.tpd) {
+      tdTpd.classList.add('best');
+      tdTpd.style.background = '#dbeafe';
+    }
+    tr.appendChild(tdTpd);
+
+    // gen (lower is better)
+    const tdGen = document.createElement('td');
+    tdGen.className = 'num';
+    tdGen.textContent = row.gen.toLocaleString();
+    if (row.gen === bests.gen) {
+      tdGen.classList.add('best');
+      tdGen.style.background = '#dbeafe';
+    }
+    tr.appendChild(tdGen);
+
+    tbody.appendChild(tr);
+  });
+}
+
+// ---- Sort ----
+const sortState = {};
+
+function sortTable(tableId, colIdx) {
+  const table  = document.getElementById(tableId);
+  const thead  = table.querySelector('thead');
+  const tbody  = table.querySelector('tbody');
+  const rows   = Array.from(tbody.querySelectorAll('tr'));
+  const thList = thead.querySelectorAll('th');
+  const keys   = ['pipeline','k','w','exp','lat','cre','lc','cc','tpd','gen'];
+  const key    = keys[colIdx];
+
+  const prev = sortState[tableId] || {};
+  let dir = 'desc';
+  if (prev.col === colIdx && prev.dir === 'desc') dir = 'asc';
+  sortState[tableId] = { col: colIdx, dir };
+
+  // Update header indicator classes
+  thList.forEach((th, i) => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    if (i === colIdx) th.classList.add(dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+  });
+
+  rows.sort((a, b) => {
+    const av = a.dataset[key];
+    const bv = b.dataset[key];
+    const an = parseFloat(av);
+    const bn = parseFloat(bv);
+    let cmp;
+    if (!isNaN(an) && !isNaN(bn)) {
+      cmp = an - bn;
+    } else {
+      cmp = av.localeCompare(bv);
+    }
+    return dir === 'asc' ? cmp : -cmp;
+  });
+
+  // Re-attach rows; clear family-start when sorted (no longer meaningful)
+  rows.forEach(r => {
+    r.classList.remove('family-start');
+    tbody.appendChild(r);
+  });
+}
+
+// ---- Tab switching ----
+function switchTab(pctKey, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + pctKey).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ---- Init ----
+renderTable('pct10');
+renderTable('pct30');
+</script>
+</body>
+</html>

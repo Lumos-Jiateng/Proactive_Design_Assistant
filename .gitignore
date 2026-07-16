@@ -25,6 +25,14 @@ Data_Creation/Design_space_Enumeration/*.json
 Data_Creation/Design_space_Enumeration/excluded/
 Data_Creation/Design_space_Augmentation/outputs/
 
+# Visualization: generated report HTML with embedded result images/conversations
+# (local-only viewer artifacts, not pushed to GitHub or HuggingFace)
+Visualization/results_allpct_case003_assets.html
+Visualization/conversations/
+
+# ── Claude Code local state ───────────────────────────────────────────────────
+.claude/
+
 # ── Python cache ──────────────────────────────────────────────────────────────
 __pycache__/
 *.pyc
